@@ -214,7 +214,8 @@ static void wsi_output(struct lws *wsi, pty_buf_t *buf) {
 static int basic_credential_state(struct lws *wsi) {
   if (server->credential == NULL) return -1;
   int total = lws_hdr_total_length(wsi, WSI_TOKEN_HTTP_AUTHORIZATION);
-  if (total < 7) return -1;
+  if (total <= 0) return -1;
+  if (total < 7) return 0;
   // Size the copy from the header: lws_hdr_copy returns -1 for a value that
   // does not fit, and a long credential must not look like a missing header.
   char *buf = xmalloc((size_t)total + 1);
@@ -238,9 +239,11 @@ static bool check_auth(struct lws *wsi, struct pss_tty *pss) {
     return n > 0;
   }
 
-  // A header that is absent or wrong is rejected here, as before; the
-  // AuthToken in JSON_DATA is still required when this returns true.
-  if (server->credential != NULL) return basic_credential_state(wsi) == 1;
+  // Reject a present-but-wrong Authorization header immediately. If the header
+  // is absent (e.g. Safari/WebKit WebSocket upgrades, #1437/#1578/#1580),
+  // allow the handshake and require a valid AuthToken in JSON_DATA before
+  // sending initial messages or spawning the PTY (#1599).
+  if (server->credential != NULL) return basic_credential_state(wsi) != 0;
 
   return true;
 }
