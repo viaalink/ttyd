@@ -108,6 +108,7 @@ int callback_http(struct lws *wsi, enum lws_callback_reasons reason, void *user,
   unsigned char buffer[4096 + LWS_PRE], *p, *end;
   char buf[256];
   bool done = false;
+  bool head = false;
 
   switch (reason) {
     case LWS_CALLBACK_HTTP_CONFIRM_UPGRADE:
@@ -120,6 +121,13 @@ int callback_http(struct lws *wsi, enum lws_callback_reasons reason, void *user,
     case LWS_CALLBACK_HTTP:
       access_log(wsi, (const char *)in);
       snprintf(pss->path, sizeof(pss->path), "%s", (const char *)in);
+      {
+        char *uri;
+        int uri_len;
+        head = lws_http_get_uri_and_method(wsi, &uri, &uri_len) == LWSHUMETH_HEAD;
+        (void)uri;
+        (void)uri_len;
+      }
       switch (check_auth(wsi, pss)) {
         case AUTH_OK:
           break;
@@ -143,6 +151,8 @@ int callback_http(struct lws *wsi, enum lws_callback_reasons reason, void *user,
             lws_finalize_http_header(wsi, &p, end) ||
             lws_write(wsi, buffer + LWS_PRE, p - (buffer + LWS_PRE), LWS_WRITE_HTTP_HEADERS) < 0)
           return 1;
+
+        if (head) goto try_to_reuse;
 
         pss->buffer = pss->ptr = strdup(buf);
         pss->len = n;
@@ -194,6 +204,8 @@ int callback_http(struct lws *wsi, enum lws_callback_reasons reason, void *user,
             lws_finalize_http_header(wsi, &p, end) ||
             lws_write(wsi, buffer + LWS_PRE, p - (buffer + LWS_PRE), LWS_WRITE_HTTP_HEADERS) < 0)
           return 1;
+
+        if (head) goto try_to_reuse;
 
         pss->buffer = pss->ptr = output;
         pss->len = output_len;
