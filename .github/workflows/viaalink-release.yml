@@ -48,12 +48,13 @@ jobs:
               python3 tests/battle_test.py "$BIN"
               ;;
             win32)
-              sudo apt-get install -y --no-install-recommends wine64
-              WINEDEBUG=-all wine64 "$BIN" --version || true
-              WINEDEBUG=-all wine64 "$BIN" -p 17681 -i 127.0.0.1 -a -F cmd.exe /c echo WIN32_OK &
+              sudo apt-get install -y --no-install-recommends wine wine64
+              WINE=$(command -v wine64 || command -v wine || echo /usr/lib/wine/wine64)
+              WINEDEBUG=-all "$WINE" "$BIN" --version || true
+              WINEDEBUG=-all "$WINE" "$BIN" -p 17681 -i 127.0.0.1 -a -F cmd.exe /c echo WIN32_OK &
               WINE_PID=$!
               trap 'kill "$WINE_PID" 2>/dev/null || true' EXIT
-              for i in $(seq 1 40); do
+              for i in $(seq 1 60); do
                 if curl -fsS http://127.0.0.1:17681/token >/tmp/win32-token.json 2>/dev/null; then
                   break
                 fi
