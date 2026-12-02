@@ -75,3 +75,34 @@ jobs:
           file build/ttyd
           ./build/ttyd --version
           python3 tests/battle_test.py ./build/ttyd
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ci-ttyd-x86_64
+          path: build/ttyd
+
+  visual-tests:
+    name: Visual & Browser Suite (Playwright)
+    needs: [static-x86_64]
+    runs-on: ubuntu-24.04
+    container:
+      image: mcr.microsoft.com/playwright:v1.64.1-noble
+      options: --ipc=host
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: ci-ttyd-x86_64
+          path: build
+      - name: Install Playwright test runner & run visual suite
+        working-directory: tests/visual
+        env:
+          TTYD_BIN: ${{ github.workspace }}/build/ttyd
+        run: |
+          chmod +x "$TTYD_BIN" fixtures/scene.sh
+          npm ci --no-audit --no-fund
+          npx playwright test
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: visual-test-results
+          path: tests/visual/test-results
