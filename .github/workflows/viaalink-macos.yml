@@ -1,0 +1,41 @@
+name: Viaalink ttyd macOS Build (Manual)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    name: macOS native (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-14
+            arch: arm64
+            asset: aarch64-apple-darwin
+          - runner: macos-15-intel
+            arch: x86_64
+            asset: x86_64-apple-darwin
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install CMake
+        run: brew install cmake
+
+      - name: Build self-contained ttyd (${{ matrix.arch }})
+        env:
+          BUILD_TARGET: ${{ matrix.arch }}
+        run: ./scripts/macos-build.sh
+
+      - name: Run battle-test suite (${{ matrix.arch }})
+        run: python3 tests/battle_test.py ./build/ttyd
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ttyd.${{ matrix.asset }}
+          path: build/ttyd
