@@ -88,24 +88,27 @@ async function copyTextToClipboard(text: string): Promise<boolean> {
             // Fall through to execCommand fallback below.
         }
     }
+    const prevActive = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const ta = document.createElement('textarea');
     try {
-        const ta = document.createElement('textarea');
         ta.value = text;
         ta.setAttribute('readonly', '');
         ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0';
         document.body.appendChild(ta);
         ta.select();
-        const ok = document.execCommand('copy');
-        document.body.removeChild(ta);
-        return ok;
+        return document.execCommand('copy');
     } catch {
         return false;
+    } finally {
+        ta.remove();
+        prevActive?.focus({ preventScroll: true });
     }
 }
 
-// Custom clipboard provider that accepts all OSC 52 selection types ('c', 'p',
+// Custom clipboard provider that accepts all OSC 52 write selection types ('c', 'p',
 // etc. — tmux defaults to 'p') while relying on @xterm/addon-clipboard's proper
-// UTF-8 Base64 decoding.
+// UTF-8 Base64 decoding. Remote clipboard reads (OSC 52 ? queries) are denied
+// to prevent untrusted terminal output from exfiltrating the local clipboard.
 class TtydClipboardProvider implements IClipboardProvider {
     constructor(private _overlayAddon: OverlayAddon) {}
 
@@ -113,12 +116,7 @@ class TtydClipboardProvider implements IClipboardProvider {
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
         _selection: ClipboardSelectionType
     ): Promise<string> {
-        if (!navigator.clipboard?.readText) return '';
-        try {
-            return await navigator.clipboard.readText();
-        } catch {
-            return '';
-        }
+        return '';
     }
 
     async writeText(
@@ -284,6 +282,8 @@ export class Xterm {
         if (!this.parent) return;
         const viewport = window.visualViewport;
         if (viewport) {
+            // Ignore pinch-zoom gestures so we only resize for soft keyboard / orientation changes.
+            if (Math.abs(viewport.scale - 1) > 0.01) return;
             const offsetTop = Math.max(0, Math.round(viewport.offsetTop));
             this.parent.style.height = `${Math.round(viewport.height)}px`;
             this.parent.style.top = `${offsetTop}px`;

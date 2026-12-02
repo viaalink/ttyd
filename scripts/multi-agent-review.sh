@@ -37,7 +37,8 @@ fi
 
 cat > "$PROMPT_TMP" <<EOF
 You are doing a concise, high-signal code review for Viaalink's maintained ttyd fork (git range: ${RANGE}).
-Review ONLY the diff below. Output at most 8 bullet points covering:
+Review ONLY the diff below. Do NOT call any tools or inspect files — answer directly from the diff.
+Output at most 8 bullet points covering:
 1. Security or memory-safety bugs (if any)
 2. Regressions or subtle edge cases (C, TypeScript/xterm.js, CMake)
 3. Concrete verdict: APPROVE, APPROVE WITH MINOR NOTES, or REQUEST CHANGES

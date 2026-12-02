@@ -134,7 +134,11 @@ export class ZmodemAddon implements ITerminalAddon {
         this.denier = undefined;
         if (this.session) {
             try {
-                this.session.close();
+                if (typeof this.session.abort === 'function') {
+                    this.session.abort();
+                } else {
+                    this.session.close();
+                }
             } catch (e) {
                 console.warn('[ttyd] zmodem cancel failed:', e);
             }
@@ -156,34 +160,59 @@ export class ZmodemAddon implements ITerminalAddon {
     @bind
     private receiveFile() {
         const { session, writeProgress } = this;
-        let totalAccepted = 0;
+        let totalReceived = 0;
 
         session.on('offer', offer => {
-            offer.on('input', () => writeProgress(offer));
             const details = offer.get_details();
-            const size = Number(details.size) || 0;
+            const declaredSize = details.size === undefined || details.size === null ? NaN : Number(details.size);
             // The offer is fully buffered in memory and saved without any
-            // earlier prompt; cap it and ask before accepting.
+            // earlier prompt; cap both declared and actual streamed bytes.
             const maxSize = 256 * 1024 * 1024;
             const maxTotal = 512 * 1024 * 1024;
-            if (!Number.isFinite(size) || size > maxSize || totalAccepted + size > maxTotal) {
-                console.warn(`[ttyd] refusing oversized ZMODEM offer: ${details.name} (${size} bytes)`);
+            if (
+                Number.isFinite(declaredSize) &&
+                (declaredSize < 0 || declaredSize > maxSize || totalReceived + declaredSize > maxTotal)
+            ) {
+                console.warn(`[ttyd] refusing oversized ZMODEM offer: ${details.name} (${declaredSize} bytes)`);
                 offer.skip();
                 return;
             }
-            const accepted = window.confirm(`Accept file "${details.name}" (${this.bytesHuman(size, 2)})?`);
+            const sizeLabel = Number.isFinite(declaredSize) ? this.bytesHuman(declaredSize, 2) : 'unknown size';
+            const accepted = window.confirm(`Accept file "${details.name}" (${sizeLabel})?`);
             if (!accepted) {
                 offer.skip();
                 return;
             }
-            totalAccepted += size;
+            let aborted = false;
+            offer.on('input', () => {
+                const offset = Number(offer.get_offset()) || 0;
+                if (offset > maxSize || totalReceived + offset > maxTotal) {
+                    if (!aborted) {
+                        aborted = true;
+                        console.warn(`[ttyd] aborting ZMODEM offer exceeding size cap: ${details.name}`);
+                        this.cancel();
+                    }
+                    return;
+                }
+                writeProgress(offer);
+            });
             offer
                 .accept()
                 .then(payloads => {
+                    if (aborted) return;
+                    const actualBytes = payloads.reduce((sum, p) => sum + p.length, 0);
+                    if (actualBytes > maxSize || totalReceived + actualBytes > maxTotal) {
+                        console.warn(`[ttyd] dropping ZMODEM payload exceeding size cap: ${details.name}`);
+                        this.cancel();
+                        return;
+                    }
+                    totalReceived += actualBytes;
                     const blob = new Blob(payloads, { type: 'application/octet-stream' });
                     saveAs(blob, details.name);
                 })
-                .catch(() => this.reset());
+                .catch(() => {
+                    if (!aborted) this.reset();
+                });
         });
 
         session.start();
