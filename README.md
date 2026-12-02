@@ -29,14 +29,30 @@ ttyd is a simple command-line tool for sharing terminal over the web.
 - Install with [Homebrew](http://brew.sh): `brew install ttyd`
 - Install with [MacPorts](https://www.macports.org): `sudo port install ttyd`
 
-## Install on Linux
+## Install on Linux & BSD
 
-- Install on Debian/Ubuntu: `sudo apt install ttyd`
-- Install the snap: `sudo snap install ttyd --classic`
-- Install on OpenWrt: `opkg install ttyd`
-- Install on Gentoo: clone the [repo](https://bitbucket.org/mgpagano/ttyd/src/master) and follow the directions [here](https://wiki.gentoo.org/wiki/Custom_repository#Creating_a_local_repository).
-- Install with [Homebrew](https://docs.brew.sh/Homebrew-on-Linux) : `brew install ttyd`
-- Precompiled static binaries: download from the [releases](https://github.com/tsl0922/ttyd/releases) page
+- **Precompiled hardened static binaries (recommended for Viaalink builds):** download SHA-256 verified static binaries from [`viaalink/ttyd-builds`](https://github.com/viaalink/ttyd-builds/releases) (includes Wave 1+2 security and stability fixes).
+- Upstream distribution packages (note: distro repositories ship upstream `ttyd` and may lag security fixes):
+  - Debian/Ubuntu: `sudo apt install ttyd`
+  - Arch Linux: `sudo pacman -S ttyd`
+  - Fedora: `sudo dnf install ttyd`
+  - Alpine Linux (`community` repo): `doas apk add ttyd`
+  - Void Linux: `sudo xbps-install ttyd`
+  - Gentoo: `emerge -a www-apps/ttyd`
+  - OpenWrt: `opkg install ttyd`
+  - FreeBSD: `sudo pkg install ttyd`
+  - OpenBSD: `doas pkg_add ttyd`
+  - Snap: `sudo snap install ttyd --classic`
+  - [Homebrew](https://docs.brew.sh/Homebrew-on-Linux): `brew install ttyd`
+- Build from source (Fedora):
+  ```bash
+  sudo dnf install -y git gcc make cmake libuv-devel libwebsockets-devel json-c-devel openssl-devel zlib-devel
+  git clone --branch 1.7.7 --depth 1 https://github.com/tsl0922/ttyd.git
+  cd ttyd && mkdir build && cd build
+  cmake ..
+  make -j"$(nproc)" && sudo make install
+  ```
+  *(For Viaalink's hardened source once public, clone the Viaalink fork or download verified static binaries from [`viaalink/ttyd-builds`](https://github.com/viaalink/ttyd-builds/releases).)*
 
 ## Install on Windows
 
