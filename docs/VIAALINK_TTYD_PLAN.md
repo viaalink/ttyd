@@ -71,6 +71,15 @@ Review each mirrored PR's diff + synced upstream comments in `viaalink/ttyd`, re
    - Draft (do NOT post yet without Kelvin's approval!) polite upstream PR replies in `docs/UPSTREAM_REPLIES_DRAFT.md` summarizing the tests we ran and linking to our verified build.
    - Then prepare the follow-up PR in `viaalink/cli-src` pinning `viaalink/ttyd-builds` `v1.7.7-viaalink.2` + SHA-256 digests + updated `THIRD_PARTY_NOTICES.txt`.
 
+## Versioning, Upstream Rollup PR & Fork Graduation Policy (Memorized 2026-12-02)
+- **Active fork versioning:** Stay on `v1.7.7-viaalink.N` (`v1.7.7-viaalink.1`, `.2`, `.3`, …) while upstream `tsl0922/ttyd` remains at `1.7.7`, and make `ttyd --version` output the full `1.7.7-viaalink.N` string (never silently hiding `-viaalink.N`).
+- **Giving back to upstream (`tsl0922/ttyd`):**
+  - After all fixes, `RED → GREEN` baseline-vs-candidate proof, and hardening are verified, prepare **one clean, well-documented rollup PR** to `tsl0922/ttyd` (only opened/posted with Kelvin's explicit approval) crediting every original upstream PR author and linking to our verified static builds + test report.
+  - Keep `via.yaml` on our `viaalink` fork branch (and discuss/approve before deciding whether to include a lightweight `via.yaml` or mention Viaalink in the PR body so it stays tasteful and doesn't block upstream review).
+- **Graduation / deviation trigger:**
+  - If `tsl0922/ttyd` accepts/merges our rollup PR (or transfers/shares maintainership), align directly with upstream releases (counting/reconciling from the `-viaalink.N` sequence into the next official SemVer release, e.g. `1.8.0`).
+  - If upstream has not merged or responded after the agreed waiting window (weeks/months), **bump the version** (e.g. `v1.8.0-viaalink.1` / `v2.0.0`) and formally deviate as a standalone maintained fork.
+
 ## Non-Negotiable Rules
 - **NEVER** commit or push to `main` (keep `main` 1:1 with `upstream/main`).
 - **NEVER** post comments on public `tsl0922/ttyd` PRs without Kelvin's explicit approval (draft them first!).

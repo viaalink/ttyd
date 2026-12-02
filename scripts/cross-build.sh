@@ -96,8 +96,8 @@ build_openssl() {
                 ;;
         esac
         env CC=gcc CROSS_COMPILE="${TARGET}-" CFLAGS="${openssl_cflags}" \
-            ./Configure "${openssl_target}" no-ssl3 no-err -DOPENSSL_SMALL_FOOTPRINT --prefix="${STAGE_DIR}" \
-        && make -j"$(nproc)" all > /dev/null && make install_sw
+            ./Configure "${openssl_target}" no-ssl3 no-err no-shared no-tests no-apps no-docs -DOPENSSL_SMALL_FOOTPRINT --prefix="${STAGE_DIR}" \
+        && make -j"$(nproc)" build_libs > /dev/null && make install_dev
     popd
 }
 
@@ -204,17 +204,24 @@ build() {
 
     echo "=== Building target ${ALIAS} (${TARGET})..."
 
-    rm -rf "${STAGE_DIR}" "${BUILD_DIR}"
     mkdir -p "${STAGE_DIR}" "${BUILD_DIR}"
-    export PKG_CONFIG_PATH="${STAGE_DIR}/lib/pkgconfig"
+    export PKG_CONFIG_PATH="${STAGE_DIR}/lib/pkgconfig:${STAGE_DIR}/lib64/pkgconfig"
 
     install_cmake_cross_file ${SYSTEM}
 
-    build_zlib
-    build_json-c
-    build_libuv
-    build_openssl
-    build_libwebsockets
+    if [ ! -f "${STAGE_DIR}/.deps-ready" ]; then
+        rm -rf "${STAGE_DIR}" "${BUILD_DIR}"
+        mkdir -p "${STAGE_DIR}" "${BUILD_DIR}"
+        install_cmake_cross_file ${SYSTEM}
+        build_zlib
+        build_json-c
+        build_libuv
+        build_openssl
+        build_libwebsockets
+        touch "${STAGE_DIR}/.deps-ready"
+    else
+        echo "=== Reusing cached staged dependencies in ${STAGE_DIR}"
+    fi
     build_ttyd
 }
 
