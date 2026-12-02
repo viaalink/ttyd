@@ -1,0 +1,77 @@
+name: Viaalink ttyd CI
+
+on:
+  push:
+    branches: [viaalink]
+  pull_request:
+    branches: [viaalink]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  format-and-native:
+    name: Format, -Werror & Native Battle-Test
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install native build & format tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake pkg-config clang-format openssl python3 \
+            libuv1-dev libjson-c-dev libwebsockets-dev libssl-dev zlib1g-dev
+      - name: Check clang-format
+        run: |
+          clang-format --dry-run --Werror $(ls src/*.c src/*.h | grep -v '^src/html\.h$')
+      - name: Build native with -Wall -Wextra -Werror
+        run: |
+          cmake -B build-native -DCMAKE_BUILD_TYPE=RelWithDebInfo -DTTYD_WERROR=ON
+          cmake --build build-native -j"$(nproc)"
+      - name: Run battle-test suite (native)
+        run: python3 tests/battle_test.py ./build-native/ttyd
+
+  frontend:
+    name: Frontend Lint, Audit & html.h Freshness
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Enable corepack & install html dependencies
+        working-directory: html
+        run: |
+          corepack enable
+          yarn install --immutable
+      - name: Audit, lint & rebuild src/html.h
+        working-directory: html
+        run: |
+          yarn npm audit --recursive --severity moderate
+          yarn run check
+          yarn run build
+      - name: Verify src/html.h matches fresh build
+        run: |
+          git diff --stat src/html.h
+          git diff --exit-code src/html.h
+
+  static-x86_64:
+    name: Static musl x86_64 & Battle-Test
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install cross-build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            autoconf automake build-essential cmake curl file libtool openssl python3
+      - name: Cross-build static ttyd (x86_64)
+        env:
+          BUILD_TARGET: x86_64
+        run: ./scripts/cross-build.sh
+      - name: Verify static binary & battle-test
+        run: |
+          file build/ttyd
+          ./build/ttyd --version
+          python3 tests/battle_test.py ./build/ttyd

@@ -107,9 +107,26 @@ else()
     endif()
 endif()
 
+option(TTYD_WERROR "Enable -Wall -Wextra -Werror for CI native builds" OFF)
+option(TTYD_SANITIZE "Enable AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
+option(TTYD_COVERAGE "Enable gcov code coverage instrumentation" OFF)
+
 add_executable(${PROJECT_NAME} ${SOURCE_FILES})
 target_include_directories(${PROJECT_NAME} PUBLIC ${INCLUDE_DIRS})
 target_link_libraries(${PROJECT_NAME} ${LINK_LIBS})
+if(NOT MSVC)
+    if(TTYD_WERROR)
+        target_compile_options(${PROJECT_NAME} PRIVATE -Wall -Wextra -Werror)
+    endif()
+    if(TTYD_SANITIZE)
+        target_compile_options(${PROJECT_NAME} PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer -g)
+        target_link_options(${PROJECT_NAME} PRIVATE -fsanitize=address,undefined)
+    endif()
+    if(TTYD_COVERAGE)
+        target_compile_options(${PROJECT_NAME} PRIVATE --coverage -O0 -g)
+        target_link_options(${PROJECT_NAME} PRIVATE --coverage)
+    endif()
+endif()
 target_compile_definitions(${PROJECT_NAME} PUBLIC
     TTYD_VERSION="${TTYD_VERSION}"
     $<$<PLATFORM_ID:Windows>:_WIN32_WINNT=0xa00 WINVER=0xa00>
