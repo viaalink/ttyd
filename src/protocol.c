@@ -203,7 +203,8 @@ static void wsi_output(struct lws *wsi, pty_buf_t *buf) {
   memcpy(ptr + 1, buf->base, buf->len);
   size_t n = buf->len + 1;
 
-  if (lws_write(wsi, (unsigned char *)ptr, n, LWS_WRITE_BINARY) < n) {
+  int written = lws_write(wsi, (unsigned char *)ptr, n, LWS_WRITE_BINARY);
+  if (written < 0 || (size_t)written < n) {
     lwsl_err("write OUTPUT to WS\n");
   }
 

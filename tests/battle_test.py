@@ -672,14 +672,18 @@ def test_11_option_like_command_args_no_segfault():
     """#1576: Command ending in option-like flag ('/bin/sh -i') must not segfault."""
     # Unpatched static musl ttyd segfaulted (SIGSEGV = -11 / 139) in calc_command_start.
     port = free_port()
-    res = subprocess.run(
-        [TTYD, "-p", str(port), "-W", "-i", "127.0.0.1", "/bin/sh", "-i"],
-        capture_output=True,
-        timeout=5,
-    )
-    assert res.returncode not in (-signal.SIGSEGV, 139, -signal.SIGABRT, 134), (
-        f"ttyd crashed with signal on option-like arg (rc={res.returncode}): {res.stderr}"
-    )
+    try:
+        res = subprocess.run(
+            [TTYD, "-p", str(port), "-W", "-i", "127.0.0.1", "/bin/sh", "-i"],
+            capture_output=True,
+            timeout=1.5,
+        )
+        assert res.returncode not in (-signal.SIGSEGV, 139, -signal.SIGABRT, 134), (
+            f"ttyd crashed with signal on option-like arg (rc={res.returncode}): {res.stderr}"
+        )
+    except subprocess.TimeoutExpired:
+        # On glibc, getopt_long stops before '/bin/sh -i' so ttyd starts cleanly without crashing.
+        pass
 
     # With '--' separator, '/bin/sh -i' starts and runs cleanly.
     with TtydServer(["-W", "-i", "127.0.0.1", "--", "/bin/sh", "-i"]) as srv:

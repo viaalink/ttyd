@@ -39,6 +39,7 @@ static int send_unauthorized(struct lws *wsi, unsigned int code, enum lws_token_
 }
 
 static int check_auth(struct lws *wsi, struct pss_http *pss) {
+  (void)pss;
   if (server->auth_header != NULL) {
     if (lws_hdr_custom_length(wsi, server->auth_header, strlen(server->auth_header)) > 0) return AUTH_OK;
     return send_unauthorized(wsi, HTTP_STATUS_PROXY_AUTH_REQUIRED, WSI_TOKEN_HTTP_PROXY_AUTHENTICATE);

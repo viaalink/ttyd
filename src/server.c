@@ -31,9 +31,11 @@ extern int callback_http(struct lws *wsi, enum lws_callback_reasons reason, void
 extern int callback_tty(struct lws *wsi, enum lws_callback_reasons reason, void *user, void *in, size_t len);
 
 // websocket protocols
-static const struct lws_protocols protocols[] = {{"http-only", callback_http, sizeof(struct pss_http), 0},
-                                                 {"tty", callback_tty, sizeof(struct pss_tty), 0},
-                                                 {NULL, NULL, 0, 0}};
+static const struct lws_protocols protocols[] = {
+    {.name = "http-only", .callback = callback_http, .per_session_data_size = sizeof(struct pss_http)},
+    {.name = "tty", .callback = callback_tty, .per_session_data_size = sizeof(struct pss_tty)},
+    {.name = NULL},
+};
 
 #ifndef LWS_WITHOUT_EXTENSIONS
 // websocket extensions
@@ -238,6 +240,7 @@ static void server_free(struct server *ts) {
 }
 
 static void signal_cb(uv_signal_t *watcher, int signum) {
+  (void)signum;
   char sig_name[20];
 
   switch (watcher->signum) {
@@ -462,12 +465,12 @@ int main(int argc, char **argv) {
         break;
       case 'b': {
         char path[128];
-        strncpy(path, optarg, 128);
+        snprintf(path, sizeof(path), "%s", optarg);
         size_t len = strlen(path);
         while (len && path[len - 1] == '/') path[--len] = 0;  // trim trailing /
         if (!len) break;
-#define sc(f)                                  \
-  strncpy(path + len, endpoints.f, 128 - len); \
+#define sc(f)                                                 \
+  snprintf(path + len, sizeof(path) - len, "%s", endpoints.f); \
   endpoints.f = strdup(path);
         sc(ws) sc(index) sc(token) sc(parent)
 #undef sc
@@ -553,7 +556,7 @@ int main(int argc, char **argv) {
   // --uid is given, gid is still -1: on Linux initgroups(..., -1) fails with
   // EINVAL, libwebsockets 4.5.7 ignores that error, never calls setuid() and
   // ttyd keeps running as root. Derive the primary group so the drop works.
-  if (info.uid != -1 && info.gid == -1) {
+  if (info.uid != (uid_t)-1 && info.gid == (gid_t)-1) {
     struct passwd *pw = getpwuid((uid_t)info.uid);
     if (pw == NULL) {
       fprintf(stderr, "ttyd: unknown uid: %d\n", info.uid);

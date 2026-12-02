@@ -38,6 +38,7 @@ void (WINAPI *pClosePseudoConsole)(HPCON);
 #endif
 
 static void alloc_cb(uv_handle_t *unused, size_t suggested_size, uv_buf_t *buf) {
+  (void)unused;
   buf->base = xmalloc(suggested_size);
   buf->len = suggested_size;
 }
@@ -85,6 +86,7 @@ done:
 }
 
 static void write_cb(uv_write_t *req, int unused) {
+  (void)unused;
   pty_buf_t *buf = (pty_buf_t *) req->data;
   pty_buf_free(buf);
   free(req);
@@ -457,7 +459,10 @@ int pty_spawn(pty_process *process, pty_read_cb read_cb, pty_exit_cb exit_cb) {
     return status;
   } else if (pid == 0) {
     setsid();
-    if (process->cwd != NULL) chdir(process->cwd);
+    if (process->cwd != NULL && chdir(process->cwd) != 0) {
+      perror("chdir failed");
+      _exit(127);
+    }
     if (process->envp != NULL) {
       char **p = process->envp;
       for (; *p; p++) putenv(*p);
