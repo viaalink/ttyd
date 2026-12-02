@@ -919,6 +919,44 @@ def test_17_wave2_frontend_bundle_features():
             assert needle in text, f"{label} missing from served HTML"
 
 
+def test_18_pixel_window_size_validation():
+    """#1560 (hardened): forward valid ws_xpixel/ws_ypixel, reject negative/overflow, clear stale on resize."""
+    query_cmd = (
+        "python3 -c 'import fcntl,struct,termios;"
+        "r,c,x,y=struct.unpack(\"HHHH\",fcntl.ioctl(0,termios.TIOCGWINSZ,b\"\\0\"*8));"
+        "print(f\"WINSZ={c}x{r}:{x}x{y}\")'\n"
+    )
+    with TtydServer(["-i", "127.0.0.1", "-W", "/bin/sh"]) as srv:
+        # 1. Valid initial xpixel/ypixel + resize update + resize clearing stale pixel dimensions
+        ws, st = ws_connect(srv.port, path="/ws")
+        assert "101" in st, st
+        ws.send_binary(json.dumps({"columns": 100, "rows": 30, "xpixel": 1200, "ypixel": 720}).encode())
+        ws.send_input(query_cmd)
+        out, _, _ = ws.drain_output(duration=3.0, until_bytes=b"WINSZ=100x30:1200x720")
+        assert b"WINSZ=100x30:1200x720" in out, f"initial pixel size not forwarded: {out!r}"
+
+        # Resize with negative/overflow pixel values must NOT wrap to 65535/4464 (resets to 0x0)
+        ws.send_binary(b"1" + json.dumps({"columns": 90, "rows": 25, "xpixel": -1, "ypixel": 70000}).encode())
+        time.sleep(0.05)
+        ws.send_input(query_cmd)
+        out2, _, _ = ws.drain_output(duration=3.0, until_bytes=b"WINSZ=90x25:0x0")
+        assert b"WINSZ=90x25:0x0" in out2, f"invalid pixel size wrapped instead of rejecting: {out2!r}"
+
+        # Resize with valid pixel values then resize omitting pixel values must clear stale pixels
+        ws.send_binary(b"1" + json.dumps({"columns": 110, "rows": 35, "xpixel": 1600, "ypixel": 900}).encode())
+        time.sleep(0.05)
+        ws.send_input(query_cmd)
+        out3, _, _ = ws.drain_output(duration=3.0, until_bytes=b"WINSZ=110x35:1600x900")
+        assert b"WINSZ=110x35:1600x900" in out3, f"resize pixel size failed: {out3!r}"
+
+        ws.send_binary(b"1" + json.dumps({"columns": 80, "rows": 24}).encode())
+        time.sleep(0.05)
+        ws.send_input(query_cmd)
+        out4, _, _ = ws.drain_output(duration=3.0, until_bytes=b"WINSZ=80x24:0x0")
+        assert b"WINSZ=80x24:0x0" in out4, f"stale pixel size was not cleared on resize: {out4!r}"
+        ws.close()
+
+
 # ---------------------------------------------------------------------------
 # Runner
 # ---------------------------------------------------------------------------

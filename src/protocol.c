@@ -48,16 +48,32 @@ static int send_initial_message(struct lws *wsi, int index) {
 #define TTYD_FUZZ_LINKAGE static
 #endif
 
-TTYD_FUZZ_LINKAGE json_object *parse_window_size(const char *buf, size_t len, uint16_t *cols, uint16_t *rows) {
+static bool parse_u16_field(struct json_object *obj, const char *key, uint16_t *out) {
+  if (out == NULL) return false;
+  struct json_object *o = NULL;
+  if (!json_object_object_get_ex(obj, key, &o)) return false;
+  if (!json_object_is_type(o, json_type_int)) return false;
+  int64_t val = json_object_get_int64(o);
+  if (val < 0 || val > UINT16_MAX) return false;
+  *out = (uint16_t)val;
+  return true;
+}
+
+TTYD_FUZZ_LINKAGE json_object *parse_window_size(const char *buf, size_t len, uint16_t *cols, uint16_t *rows,
+                                                 uint16_t *xpixel, uint16_t *ypixel) {
   json_tokener *tok = json_tokener_new();
   json_object *obj = json_tokener_parse_ex(tok, buf, len);
   json_tokener_free(tok);
 
-  if (obj == NULL) return NULL;
+  if (obj == NULL || !json_object_is_type(obj, json_type_object)) {
+    json_object_put(obj);
+    return NULL;
+  }
 
-  struct json_object *o = NULL;
-  if (json_object_object_get_ex(obj, "columns", &o)) *cols = (uint16_t)json_object_get_int(o);
-  if (json_object_object_get_ex(obj, "rows", &o)) *rows = (uint16_t)json_object_get_int(o);
+  parse_u16_field(obj, "columns", cols);
+  parse_u16_field(obj, "rows", rows);
+  parse_u16_field(obj, "xpixel", xpixel);
+  parse_u16_field(obj, "ypixel", ypixel);
 
   return obj;
 }
@@ -192,11 +208,13 @@ static char **build_env(struct pss_tty *pss) {
   return envp;
 }
 
-static bool spawn_process(struct pss_tty *pss, uint16_t columns, uint16_t rows) {
+static bool spawn_process(struct pss_tty *pss, uint16_t columns, uint16_t rows, uint16_t xpixel, uint16_t ypixel) {
   pty_process *process = process_init((void *)pty_ctx_init(pss), server->loop, build_args(pss), build_env(pss));
   if (server->cwd != NULL) process->cwd = strdup(server->cwd);
   if (columns > 0) process->columns = columns;
   if (rows > 0) process->rows = rows;
+  if (xpixel > 0) process->xpixel = xpixel;
+  if (ypixel > 0) process->ypixel = ypixel;
   if (pty_spawn(process, process_read_cb, process_exit_cb) != 0) {
     lwsl_err("pty_spawn: %d (%s)\n", errno, strerror(errno));
     process_free(process);
@@ -409,9 +427,20 @@ int callback_tty(struct lws *wsi, enum lws_callback_reasons reason, void *user, 
           break;
         case RESIZE_TERMINAL:
           if (pss->process == NULL) break;
-          json_object_put(
-              parse_window_size(pss->buffer + 1, pss->len - 1, &pss->process->columns, &pss->process->rows));
-          pty_resize(pss->process);
+          uint16_t r_cols = pss->process->columns;
+          uint16_t r_rows = pss->process->rows;
+          uint16_t r_xpixel = 0;
+          uint16_t r_ypixel = 0;
+          json_object *resize_obj =
+              parse_window_size(pss->buffer + 1, pss->len - 1, &r_cols, &r_rows, &r_xpixel, &r_ypixel);
+          if (resize_obj != NULL) {
+            pss->process->columns = r_cols;
+            pss->process->rows = r_rows;
+            pss->process->xpixel = r_xpixel;
+            pss->process->ypixel = r_ypixel;
+            json_object_put(resize_obj);
+            pty_resize(pss->process);
+          }
           break;
         case PAUSE:
           pty_pause(pss->process);
@@ -428,7 +457,9 @@ int callback_tty(struct lws *wsi, enum lws_callback_reasons reason, void *user, 
           if (pss->process != NULL) break;
           uint16_t columns = 0;
           uint16_t rows = 0;
-          json_object *obj = parse_window_size(pss->buffer, pss->len, &columns, &rows);
+          uint16_t xpixel = 0;
+          uint16_t ypixel = 0;
+          json_object *obj = parse_window_size(pss->buffer, pss->len, &columns, &rows, &xpixel, &ypixel);
           if (obj == NULL) {
             if (server->credential != NULL && !pss->authenticated) {
               lws_close_reason(wsi, LWS_CLOSE_STATUS_POLICY_VIOLATION, NULL, 0);
@@ -452,7 +483,7 @@ int callback_tty(struct lws *wsi, enum lws_callback_reasons reason, void *user, 
             }
           }
           json_object_put(obj);
-          if (!spawn_process(pss, columns, rows)) return 1;
+          if (!spawn_process(pss, columns, rows, xpixel, ypixel)) return 1;
           break;
         default:
           lwsl_warn("ignored unknown message type: %d\n", (int)(unsigned char)command);
