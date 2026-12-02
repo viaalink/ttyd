@@ -11,8 +11,8 @@
 #include <string.h>
 #include <sys/stat.h>
 
-#include "utils.h"
 #include "compat.h"
+#include "utils.h"
 
 #if !defined(_WIN32)
 #include <pwd.h>
@@ -286,8 +286,7 @@ static int calc_command_start(int argc, char **argv) {
 
   // do not print error message for invalid option
   opterr = 0;
-  while (getopt_long(argc_copy, argv_copy, opt_string, options, NULL) != -1)
-    ;
+  while (getopt_long(argc_copy, argv_copy, opt_string, options, NULL) != -1);
 
   int start = argc;
   if (optind < argc) {
@@ -469,7 +468,7 @@ int main(int argc, char **argv) {
         size_t len = strlen(path);
         while (len && path[len - 1] == '/') path[--len] = 0;  // trim trailing /
         if (!len) break;
-#define sc(f)                                                 \
+#define sc(f)                                                  \
   snprintf(path + len, sizeof(path) - len, "%s", endpoints.f); \
   endpoints.f = strdup(path);
         sc(ws) sc(index) sc(token) sc(parent)
