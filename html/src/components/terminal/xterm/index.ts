@@ -267,6 +267,23 @@ export class Xterm {
         this.syncPageBackground();
         this.syncViewport();
         fitAddon.fit();
+
+        // Suppress the browser context menu while a terminal app has mouse
+        // tracking enabled (e.g. tmux/vim/htop). Shift+right-click bypasses
+        // suppression to open the browser's native menu.
+        if (terminal.element) {
+            const el = terminal.element;
+            const onContextMenu = (e: MouseEvent) => {
+                if (e.shiftKey) return;
+                if (terminal.modes.mouseTrackingMode !== 'none') {
+                    e.preventDefault();
+                }
+            };
+            el.addEventListener('contextmenu', onContextMenu, { capture: true });
+            this.lifecycleDisposables.push({
+                dispose: () => el.removeEventListener('contextmenu', onContextMenu, { capture: true }),
+            });
+        }
     }
 
     @bind
