@@ -340,6 +340,10 @@ int main(int argc, char **argv) {
   info.max_http_header_pool = 128;
   info.timeout_secs_ah_idle = 5;
   info.options = LWS_SERVER_OPTION_LIBUV | LWS_SERVER_OPTION_VALIDATE_UTF8 | LWS_SERVER_OPTION_DISABLE_IPV6;
+#ifdef LWS_SERVER_OPTION_NO_LWS_SYSTEM_STATES
+  // ttyd is a server and does not use libwebsockets system state or its captive-portal probe.
+  info.options |= LWS_SERVER_OPTION_NO_LWS_SYSTEM_STATES;
+#endif
 #ifndef LWS_WITHOUT_EXTENSIONS
   info.extensions = extensions;
 #endif
