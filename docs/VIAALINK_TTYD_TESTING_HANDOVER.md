@@ -103,6 +103,10 @@ itself. Fix before anyone relies on it:
   the command. Only a config-schema unit test touches it. Fix: fetch `<base>/token`, connect
   with subprotocol `tty`, send the init JSON, support `arg=` URL args and a
   `rejectUnauthorized` option; add an integration test against a real ttyd.
+- Its message codes are wrong. ttyd (`src/server.h`) uses, client → server: `INPUT '0'`,
+  `RESIZE_TERMINAL '1'`, `PAUSE '2'`, `RESUME '3'`, `JSON_DATA '{'`; server → client:
+  `OUTPUT '0'`, `SET_WINDOW_TITLE '1'`, `SET_PREFERENCES '2'`. The kit sends input as `'1'`
+  (which ttyd reads as a resize) and uses `'2'/'3'/'4'/'6'` for the rest.
 - `TtydServer` passes `-c` with `encodeURIComponent(user):encodeURIComponent(pass)`; passwords
   with special characters will not match. Pass them raw.
 - Snapshots are text only; add `toHaveScreenshot`-based pixel snapshots.
