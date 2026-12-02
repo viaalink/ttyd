@@ -90,6 +90,22 @@
 
 ---
 
+## Wave 3 — Triad-Reviewed Individual PR Merges (`viaalink/ttyd#70`–`#76`)
+
+> Full 66/66 upstream PR audit + verbatim Antigravity / Claude Code / Mistral Vibe review logs are archived in [`docs/UPSTREAM_PR_LEDGER.md`](./UPSTREAM_PR_LEDGER.md) and [`docs/reviews/`](./reviews/).
+
+### Draft consolidated note for Wave 3 merged PRs (`#1615`, `#1589`, `#1560`, `#1529`+`#1558`, `#1525`+`#1488`, `#1553`, `#1520`)
+> In addition to Waves 1 & 2, we individually reviewed and PR-merged 9 more upstream PRs (with multi-model review + hardening fixes) into `viaalink/ttyd`:
+> - `#1615` (`@AlekZo`) — `LWS_SERVER_OPTION_NO_LWS_SYSTEM_STATES` (`viaalink/ttyd#70`)
+> - `#1589` (`@daeho-ro`) — direct `uv_run(server->loop, UV_RUN_DEFAULT)` for libwebsockets 5.1+ compatibility while preserving 4.x (`viaalink/ttyd#71`)
+> - `#1560` (`@ViktorBarzin`) — `ws_xpixel`/`ws_ypixel` forwarding, hardened with strict `json_type_int` + `[0, UINT16_MAX]` validation, stale-pixel reset on resize, libFuzzer coverage, and `test_18` (`viaalink/ttyd#72`)
+> - `#1529` (`@sdirkwinkel`) + `#1558` (`@xiaocheng2014`) — combined `login(1) vhangup()` transient `UV_EIO` recovery, hardened with `reconnecting`/`out == NULL` guards, `UV_ENOTCONN`, `uv_timer_start` check, `#ifndef _WIN32` safety, and bounded exponential backoff (`viaalink/ttyd#73`)
+> - `#1525` (`@jvobsd`) + `#1488` (`@Umair-khurshid`) — combined Linux/BSD distro & Fedora build docs with `pacman -S` and CommonMark fixes (`viaalink/ttyd#74`)
+> - `#1553` (`@ofcRS`) — native macOS build script, guide, and manual workflow hardened with SHA-256 tarball pins, `macos-15-intel`, strict `otool -L` non-system dylib gate, and post-strip ad-hoc `codesign` (`viaalink/ttyd#75`)
+> - `#1520` (`@aaradhyaberisfdc`) — leak-free `contextmenu` suppression during mouse tracking (with Shift bypass, omitting the global SGR mouse-release dropper to preserve `vim`/`htop`/`mc` right-click & hover behavior) (`viaalink/ttyd#76`)
+
+---
+
 ## Upstream Contribution Draft (DO NOT OPEN WITHOUT APPROVAL)
 
 ### Draft PR to `tsl0922/ttyd`: `test: add black-box battle-test suite, Playwright visual suite, and CI job`
