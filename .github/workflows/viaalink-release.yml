@@ -4,9 +4,14 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag to publish (e.g. v1.7.7-viaalink.1). Leave empty for build+smoke only."
+        description: "Release tag to publish (e.g. v1.7.7-viaalink.3). Leave empty for build+battle-test dry-run only."
         required: false
         type: string
+      publish_public:
+        description: "Mirror to public viaalink/ttyd-builds (only used when tag is set)."
+        required: false
+        type: boolean
+        default: true
   push:
     tags:
       - "v*-viaalink.*"
@@ -23,34 +28,77 @@ jobs:
         target: [x86_64, aarch64, win32]
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Install build tools
         run: |
           sudo apt-get update
           sudo apt-get install -y autoconf automake build-essential cmake curl file libtool openssl python3
+      - name: Cache cross-toolchain and staged dependencies (${{ matrix.target }})
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ runner.temp }}/ttyd-cross
+            ${{ runner.temp }}/ttyd-stage
+          key: cross-deps-v2-${{ matrix.target }}-${{ hashFiles('scripts/cross-build.sh') }}
       - name: Cross-build static ttyd (${{ matrix.target }})
         env:
           BUILD_TARGET: ${{ matrix.target }}
-        run: ./scripts/cross-build.sh
-      - name: Verify binary & battle-test (${{ matrix.target }})
+          CROSS_ROOT: ${{ runner.temp }}/ttyd-cross
+          STAGE_ROOT: ${{ runner.temp }}/ttyd-stage
+          BUILD_ROOT: ${{ runner.temp }}/ttyd-build
+        run: |
+          set -euo pipefail
+          TAG="${{ github.event_name == 'push' && github.ref_name || inputs.tag }}"
+          if [ -n "${TAG}" ]; then
+            export TTYD_VERSION_STRING="${TAG#v}"
+          fi
+          ./scripts/cross-build.sh
+      - name: Verify binary, version & battle-test (${{ matrix.target }})
         run: |
           set -euo pipefail
           BIN=$(ls build/ttyd* | head -n1)
           file "$BIN"
           ls -lh "$BIN"
+          TAG="${{ github.event_name == 'push' && github.ref_name || inputs.tag }}"
+          EXPECTED_VER=""
+          if [ -n "${TAG}" ]; then
+            EXPECTED_VER="ttyd version ${TAG#v}"
+          fi
+
+          check_version() {
+            local actual="$1"
+            echo "Reported version: ${actual}"
+            if [ -n "${EXPECTED_VER}" ]; then
+              if [ "${actual}" != "${EXPECTED_VER}" ]; then
+                echo "ERROR: version mismatch! expected '${EXPECTED_VER}', got '${actual}'" >&2
+                exit 1
+              fi
+            else
+              if [[ "${actual}" != *"-viaalink."* ]]; then
+                echo "ERROR: expected '-viaalink.' in version string, got '${actual}'" >&2
+                exit 1
+              fi
+            fi
+          }
+
           case "${{ matrix.target }}" in
             x86_64)
-              "$BIN" --version
+              ACTUAL_VER=$("$BIN" --version | tr -d '\r')
+              check_version "$ACTUAL_VER"
               python3 tests/battle_test.py "$BIN"
               ;;
             aarch64)
               sudo apt-get install -y --no-install-recommends qemu-user-static
-              "$BIN" --version
+              ACTUAL_VER=$("$BIN" --version | tr -d '\r')
+              check_version "$ACTUAL_VER"
               python3 tests/battle_test.py "$BIN"
               ;;
             win32)
               sudo apt-get install -y --no-install-recommends wine wine64
               WINE=$(command -v wine64 || command -v wine || echo /usr/lib/wine/wine64)
-              WINEDEBUG=-all "$WINE" "$BIN" --version || true
+              ACTUAL_VER=$(WINEDEBUG=-all "$WINE" "$BIN" --version | tr -d '\r')
+              check_version "$ACTUAL_VER"
               WINEDEBUG=-all "$WINE" "$BIN" -p 17681 -i 127.0.0.1 -a -F cmd.exe /c echo WIN32_OK &
               WINE_PID=$!
               trap 'kill "$WINE_PID" 2>/dev/null || true' EXIT
@@ -66,7 +114,7 @@ jobs:
               grep -qi "X-Frame-Options: DENY" /tmp/win32-head.txt
               curl -fsS --compressed http://127.0.0.1:17681/ -o /tmp/win32-index.html
               grep -q "viewport-fit=cover" /tmp/win32-index.html
-              echo "win32 Wine smoke test passed!"
+              echo "win32 Wine version + smoke test passed!"
               ;;
           esac
       - uses: actions/upload-artifact@v4
@@ -85,71 +133,130 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           path: artifacts
-      - name: Assemble release assets and SHA256SUMS.txt
+      - name: Guard branch reachability and assemble assets, SHA256SUMS, and CycloneDX SBOM
         id: prep
         run: |
           set -euo pipefail
           TAG="${{ github.event_name == 'push' && github.ref_name || inputs.tag }}"
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+
+          # Ensure we never accidentally release from main or an unmerged branch.
+          git fetch origin viaalink --depth=1 || true
+          if ! git merge-base --is-ancestor HEAD origin/viaalink; then
+            echo "ERROR: HEAD ($(git rev-parse --short HEAD)) is not reachable from origin/viaalink!" >&2
+            exit 1
+          fi
+
+          NOTES_FILE="docs/releases/${TAG}.md"
+          if [ ! -f "${NOTES_FILE}" ]; then
+            echo "ERROR: Release notes file missing: ${NOTES_FILE}" >&2
+            echo "Create ${NOTES_FILE} before cutting ${TAG}." >&2
+            exit 1
+          fi
+
           mkdir -p dist
           cp artifacts/ttyd.x86_64/ttyd dist/ttyd.x86_64
           cp artifacts/ttyd.aarch64/ttyd dist/ttyd.aarch64
           cp artifacts/ttyd.win32/ttyd.exe dist/ttyd.win32.exe
           chmod +x dist/ttyd.x86_64 dist/ttyd.aarch64
           cp LICENSE dist/LICENSE
+          cp "${NOTES_FILE}" dist/RELEASE_NOTES.md
           (cd dist && sha256sum ttyd.x86_64 ttyd.aarch64 ttyd.win32.exe > SHA256SUMS.txt)
           cat dist/SHA256SUMS.txt
+
+          # Generate CycloneDX 1.5 SBOM with upstream pedigree & patched PR metadata
+          # so vulnerability scanners can verify patched PRs beyond upstream 1.7.7.
+          python3 - "${TAG}" "$(git rev-parse HEAD)" <<'PY'
+          import datetime, hashlib, json, os, sys
+
+          tag, commit = sys.argv[1], sys.argv[2]
+          ver = tag.lstrip("v")
+          ledger_path = "docs/UPSTREAM_PR_LEDGER.json"
+          patches = []
+          if os.path.exists(ledger_path):
+              with open(ledger_path, "r", encoding="utf-8") as f:
+                  ledger = json.load(f)
+              entries = ledger.get("prs", ledger) if isinstance(ledger, dict) else ledger
+              for entry in entries:
+                  status = str(entry.get("status", ""))
+                  if "merged" in status:
+                      pr_num = entry.get("upstream_pr") or entry.get("pr") or entry.get("number")
+                      title = entry.get("title", "")
+                      patches.append({
+                          "type": "backport",
+                          "diff": {"url": f"https://github.com/tsl0922/ttyd/pull/{pr_num}"},
+                          "resolves": [{
+                              "type": "security" if "security" in str(entry).lower() else "defect",
+                              "id": f"tsl0922/ttyd#{pr_num}",
+                              "name": title,
+                          }],
+                      })
+
+          def sha256_file(path):
+              h = hashlib.sha256()
+              with open(path, "rb") as f:
+                  for chunk in iter(lambda: f.read(65536), b""):
+                      h.update(chunk)
+              return h.hexdigest()
+
+          assets = ["ttyd.x86_64", "ttyd.aarch64", "ttyd.win32.exe"]
+          sbom = {
+              "bomFormat": "CycloneDX",
+              "specVersion": "1.5",
+              "version": 1,
+              "metadata": {
+                  "timestamp": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                  "component": {
+                      "type": "application",
+                      "name": "ttyd",
+                      "version": ver,
+                      "purl": f"pkg:github/viaalink/ttyd@{tag}",
+                      "licenses": [{"license": {"id": "MIT"}}],
+                      "pedigree": {
+                          "ancestors": [{
+                              "type": "application",
+                              "name": "ttyd",
+                              "version": "1.7.7",
+                              "purl": "pkg:github/tsl0922/ttyd@1.7.7",
+                          }],
+                          "patches": patches,
+                          "notes": f"Built from viaalink/ttyd commit {commit}. Static dependencies: zlib-1.3.2, json-c-0.18, libuv-1.52.1, openssl-3.6.1, libwebsockets-4.5.7.",
+                      },
+                  },
+              },
+              "components": [
+                  {
+                      "type": "file",
+                      "name": name,
+                      "version": ver,
+                      "hashes": [{"alg": "SHA-256", "content": sha256_file(f"dist/{name}")}],
+                  }
+                  for name in assets
+              ],
+          }
+          with open("dist/SBOM.cdx.json", "w", encoding="utf-8") as f:
+              json.dump(sbom, f, indent=2)
+              f.write("\n")
+          print(f"Generated dist/SBOM.cdx.json with {len(patches)} merged upstream PR patches.")
+          PY
       - name: Publish release on viaalink/ttyd
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ steps.prep.outputs.tag }}
         run: |
           set -euo pipefail
-          BASE_SHA=$(git rev-parse --short HEAD)
-          cat > dist/RELEASE_NOTES.md <<EOF
-          Viaalink verified static \`ttyd\` build \`${TAG}\` (commit \`${BASE_SHA}\`, MIT license — upstream [\`tsl0922/ttyd\`](https://github.com/tsl0922/ttyd) by Shuanglei Tao).
-
-          ### Included Upstream Security & Stability PRs (Wave 1)
-          - \`#1599\` (\`@dem0ns\`) — WebSocket auth state hardening, pre-auth leak prevention, dynamic auth header sizing
-          - \`#1580\` (\`@wang-chuanhui\`) — Allow token-based WebSocket auth when Basic header is absent (Safari/WebKit \`#1437\`/\`#1578\`), hardened on top of \`#1599\`
-          - \`#1607\` (\`@dem0ns\`) — Dynamic Windows \`--url-arg\` command-line sizing (prevents remote buffer overflow)
-          - \`#1600\` (\`@dem0ns\`) — Derive primary GID when \`--uid\` is specified without \`--gid\` (fails closed)
-          - \`#1611\` (\`@josegonzalez\`) — Stop logging Base64 credential at startup
-          - \`#1605\` (\`@dem0ns\`) — Block URL query params from enabling file transfer / suppressing security UI (rebuilt \`src/html.h\`)
-          - \`#1593\` (\`@chrysent\`; supersedes \`#1544\`/\`#1574\`) — Cap WebSocket message size (1 MiB, close 1009) & ignore zero-length fragments
-          - \`#1550\` (\`@someonegg\`) — Reject plaintext HTTP upgrades when SSL is enabled
-          - \`#1545\` (\`@Cherrling\`) — Guard NULL dereference in \`parse_window_size\` on invalid JSON
-          - \`#1585\` (\`@someonegg\`; supersedes \`#1612\`) — Exact WebSocket path match + free \`pss->args\` URL argument arrays
-          - \`#1610\` (\`@josegonzalez\`) — Opt-in \`-F, --deny-framing\` clickjacking protection headers
-          - \`#1609\` (\`@josegonzalez\`) & \`#1592\` (\`@chrysent\`) — Bracketed IPv6 hosts & HTTP/2 \`:authority\` fallback in origin check
-          - \`#1613\` (\`@jlu-lujing\`) — Omit HTTP response body for \`HEAD\` requests
-          - \`#1598\` (\`@dem0ns\`) — Prevent PTY read resume while chunk is pending
-          - \`#1573\` (\`@moodboom\`) — Restart PTY read after zero-byte \`EAGAIN\` instead of stalling forever
-          - \`#1576\` (\`@arnaldo-delisio\`) — NULL-terminate \`argv_copy\` in \`calc_command_start\` (fixes musl segfault)
-          - \`#1584\` (\`@someonegg\`) — Use \`preverify_ok\` for OpenSSL mTLS client cert verification
-          - \`#1602\` (\`@dem0ns\`) — Raise HTTP header pool to 128 and shorten idle timeout to 5s
-
-          ### Included Upstream Frontend, Mobile & Clipboard PRs (Wave 2)
-          - \`#1597\` (\`@dem0ns\`) — iOS \`viewport-fit=cover\`, safe-area insets (\`box-sizing: border-box\`), and 16px helper textarea (prevents iOS focus zoom)
-          - \`#1531\` (\`@someonegg\`) — \`window.visualViewport\` mobile soft-keyboard resize/scroll sync, theme background sync, and touch scrolling
-          - \`#1595\` (\`@neilbrookins\`), \`#1561\` (\`@jolly-exe\`) & \`#1530\` (\`@someonegg\`) — Float URL query parsing (\`parseFloat\`), post-preferences refit, and post-renderer \`onRender\` refit
-          - \`#1606\` (\`@dem0ns\`) — Cancellable ZMODEM upload modal (\`Esc\`/backdrop/\`×\`) and explicit download confirmation with 256/512 MiB size caps
-          - \`#1518\` (\`@aaradhyaberisfdc\`), \`#1549\` (\`@themoonisacheese\`, clipboard commit only) & \`#1565\` (\`@mdj2812\`) — Modern \`navigator.clipboard\` + UTF-8-safe fallback supporting all OSC 52 selection types (including \`tmux\` \`p\`)
-          - \`#1536\` (\`@hndrewaall\`) — Exponential backoff (1s–30s) + \`visibilitychange\` tab-wake auto-reconnect (hardened to skip close codes \`1000\`/\`1008\`/\`1009\` and keep wake listener alive across closes)
-          - Frontend bundler/devDependency CVE remediation (\`webpack 5.113.0\`, 0 moderate+ advisories in \`yarn npm audit\`, cleanly regenerated \`src/html.h\`)
-
-          ### Verification
-          - All 17 automated security, Wave 2 frontend, Viaalink CLI compatibility, 2x50 concurrent session stress, and 50k-line flood backpressure tests passed (\`tests/battle_test.py\`).
-          - Verify downloads with \`sha256sum -c SHA256SUMS.txt\`.
-          EOF
           if gh release view "${TAG}" &>/dev/null; then
-            gh release upload "${TAG}" --clobber dist/ttyd.x86_64 dist/ttyd.aarch64 dist/ttyd.win32.exe dist/SHA256SUMS.txt dist/LICENSE
+            gh release upload "${TAG}" --clobber \
+              dist/ttyd.x86_64 dist/ttyd.aarch64 dist/ttyd.win32.exe \
+              dist/SHA256SUMS.txt dist/SBOM.cdx.json dist/LICENSE
             gh release edit "${TAG}" --notes-file dist/RELEASE_NOTES.md
           else
             gh release create "${TAG}" --title "Viaalink ttyd ${TAG}" --notes-file dist/RELEASE_NOTES.md \
-              dist/ttyd.x86_64 dist/ttyd.aarch64 dist/ttyd.win32.exe dist/SHA256SUMS.txt dist/LICENSE
+              dist/ttyd.x86_64 dist/ttyd.aarch64 dist/ttyd.win32.exe \
+              dist/SHA256SUMS.txt dist/SBOM.cdx.json dist/LICENSE
           fi
-      - name: Mirror release to public viaalink/ttyd-builds (when token configured)
+      - name: Mirror release to public viaalink/ttyd-builds (draft -> upload -> publish)
+        if: github.event_name == 'push' || inputs.publish_public != false
         env:
           PUBLIC_TOKEN: ${{ secrets.PUBLIC_RELEASE_TOKEN }}
           TAG: ${{ steps.prep.outputs.tag }}
@@ -161,10 +268,11 @@ jobs:
           fi
           export GH_TOKEN="$PUBLIC_TOKEN"
           if gh release view "${TAG}" --repo viaalink/ttyd-builds &>/dev/null; then
-            gh release upload "${TAG}" --repo viaalink/ttyd-builds --clobber dist/ttyd.x86_64 dist/ttyd.aarch64 dist/ttyd.win32.exe dist/SHA256SUMS.txt dist/LICENSE
-            gh release edit "${TAG}" --repo viaalink/ttyd-builds --notes-file dist/RELEASE_NOTES.md
-          else
-            gh release create "${TAG}" --repo viaalink/ttyd-builds --target main \
-              --title "Viaalink ttyd ${TAG}" --notes-file dist/RELEASE_NOTES.md \
-              dist/ttyd.x86_64 dist/ttyd.aarch64 dist/ttyd.win32.exe dist/SHA256SUMS.txt dist/LICENSE
+            echo "ERROR: Public release ${TAG} already exists on viaalink/ttyd-builds; refusing to overwrite an immutable public tag." >&2
+            exit 1
           fi
+          gh release create "${TAG}" --repo viaalink/ttyd-builds --target main --draft \
+            --title "Viaalink ttyd ${TAG}" --notes-file dist/RELEASE_NOTES.md \
+            dist/ttyd.x86_64 dist/ttyd.aarch64 dist/ttyd.win32.exe \
+            dist/SHA256SUMS.txt dist/SBOM.cdx.json dist/LICENSE
+          gh release edit "${TAG}" --repo viaalink/ttyd-builds --draft=false

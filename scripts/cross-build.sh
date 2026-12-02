@@ -171,12 +171,17 @@ build_libwebsockets() {
 build_ttyd() {
     echo "=== Building ttyd (${TARGET})..."
     rm -rf build && mkdir -p build && cd build
+    cmake_extra=()
+    if [ -n "${TTYD_VERSION_STRING:-}" ]; then
+        cmake_extra+=("-DTTYD_VERSION_STRING=${TTYD_VERSION_STRING}")
+    fi
     cmake -DCMAKE_TOOLCHAIN_FILE="${BUILD_DIR}/cross-${TARGET}.cmake" \
         -DCMAKE_INSTALL_PREFIX="${STAGE_DIR}" \
         -DCMAKE_FIND_LIBRARY_SUFFIXES=".a" \
         -DCMAKE_C_FLAGS="-Os -ffunction-sections -fdata-sections -fno-unwind-tables -fno-asynchronous-unwind-tables -flto" \
         -DCMAKE_EXE_LINKER_FLAGS="-static -no-pie -Wl,-s -Wl,-Bsymbolic -Wl,--gc-sections" \
         -DCMAKE_BUILD_TYPE=RELEASE \
+        "${cmake_extra[@]}" \
         ..
     make install
 }

@@ -1,0 +1,219 @@
+{
+  "generated_utc": "2026-12-02 22:50 UTC",
+  "baseline": {
+    "version": "ttyd version 1.7.7-c12007e",
+    "sha256": "33f9c6ecdcfe4cf6caca2fb209092f906b3786072c8cc5fe922254f4b02c1f50",
+    "returncode": 1
+  },
+  "candidate": {
+    "version": "ttyd version 1.7.7-viaalink.3",
+    "sha256": "f0a747725e1542a29fd51e9444698a8c16d5cc8eba46e63d6db9b57b0bf90fc7",
+    "returncode": 0
+  },
+  "summary": {
+    "proven_red_to_green": 14,
+    "not_proven": 0,
+    "candidate_failed": 0,
+    "total_tests": 18
+  },
+  "rows": [
+    {
+      "test": "test_01_credential_not_logged",
+      "prs": "#1611",
+      "expect_baseline": "RED",
+      "description": "Startup log no longer leaks plaintext/base64 Basic Auth credential",
+      "baseline_status": "FAIL",
+      "baseline_detail": "base64 credential leaked in logs:",
+      "candidate_status": "PASS",
+      "candidate_detail": "",
+      "verdict": "PROVEN (RED -> GREEN)"
+    },
+    {
+      "test": "test_02_ws_auth_preauth_leak_and_token_flow",
+      "prs": "#1599, #1580",
+      "expect_baseline": "RED",
+      "description": "Zero pre-auth leak + Safari token auth + Basic-only WS auth",
+      "baseline_status": "FAIL",
+      "baseline_detail": "Safari token-auth WS upgrade rejected:",
+      "candidate_status": "PASS",
+      "candidate_detail": "",
+      "verdict": "PROVEN (RED -> GREEN)"
+    },
+    {
+      "test": "test_03_exact_ws_path_and_url_arg_cleanup",
+      "prs": "#1585 (#1612)",
+      "expect_baseline": "RED",
+      "description": "Reject prefix/suffix WebSocket paths (exact path match)",
+      "baseline_status": "FAIL",
+      "baseline_detail": "illegal ws path accepted: / -> HTTP/1.1 101 Switching Protocols",
+      "candidate_status": "PASS",
+      "candidate_detail": "",
+      "verdict": "PROVEN (RED -> GREEN)"
+    },
+    {
+      "test": "test_04_ws_zero_len_fragment_and_size_cap",
+      "prs": "#1593 (#1544, #1574)",
+      "expect_baseline": "RED",
+      "description": "Zero-length WS fragment no crash + 1 MiB message size cap",
+      "baseline_status": "FAIL",
+      "baseline_detail": "connection broken after zero-length fragment: b''",
+      "candidate_status": "PASS",
+      "candidate_detail": "",
+      "verdict": "PROVEN (RED -> GREEN)"
+    },
+    {
+      "test": "test_05_malformed_json_resize_and_init",
+      "prs": "#1545",
+      "expect_baseline": "SANITIZER_OR_RED",
+      "description": "Guard NULL deref in parse_window_size (json-c 0.18 tolerates NULL without crash; proven via ASan/code)",
+      "baseline_status": "PASS",
+      "baseline_detail": "",
+      "candidate_status": "PASS",
+      "candidate_detail": "",
+      "verdict": "GUARDED (GREEN; sanitizer/older json-c fix)"
+    },
+    {
+      "test": "test_06_deny_framing_opt_in",
+      "prs": "#1610",
+      "expect_baseline": "RED",
+      "description": "Opt-in -F/--deny-framing sends X-Frame-Options & CSP headers",
+      "baseline_status": "FAIL",
+      "baseline_detail": "{'server': 'ttyd/1.7.7-c12007e (libwebsockets/4.5.7-unknown)', 'www-authenticate': 'Basic realm=\"ttyd\"', 'content-length': '0'}",
+      "candidate_status": "PASS",
+      "candidate_detail": "",
+      "verdict": "PROVEN (RED -> GREEN)"
+    },
+    {
+      "test": "test_07_head_requests_omit_body",
+      "prs": "#1613",
+      "expect_baseline": "RED",
+      "description": "HEAD / and HEAD /token return Content-Length with 0-byte body",
+      "baseline_status": "FAIL",
+      "baseline_detail": "HEAD / returned 4096 body bytes!",
+      "candidate_status": "PASS",
+      "candidate_detail": "",
+      "verdict": "PROVEN (RED -> GREEN)"
+    },
+    {
+      "test": "test_08_origin_check_ipv4_and_ipv6",
+      "prs": "#1609, #1592",
+      "expect_baseline": "RED",
+      "description": "Origin check accepts bracketed IPv6 [::1] hosts & enforces same-origin",
+      "baseline_status": "FAIL",
+      "baseline_detail": "IPv6 bracketed same-origin rejected (#1609):",
+      "candidate_status": "PASS",
+      "candidate_detail": "",
+      "verdict": "PROVEN (RED -> GREEN)"
+    },
+    {
+      "test": "test_09_ssl_rejects_plaintext_upgrade",
+      "prs": "#1550",
+      "expect_baseline": "RED",
+      "description": "Reject plaintext HTTP->WS upgrade when --ssl is enabled",
+      "baseline_status": "FAIL",
+      "baseline_detail": "plaintext WS upgrade accepted on SSL port! HTTP/1.1 101 Switching Protocols",
+      "candidate_status": "PASS",
+      "candidate_detail": "",
+      "verdict": "PROVEN (RED -> GREEN)"
+    },
+    {
+      "test": "test_10_html_blocks_url_security_options",
+      "prs": "#1605",
+      "expect_baseline": "RED",
+      "description": "URL query params cannot enable ZMODEM/Trzsz/Sixel or inject fontFamily CSS",
+      "baseline_status": "FAIL",
+      "baseline_detail": "#1605 URL blocklist missing from served HTML",
+      "candidate_status": "PASS",
+      "candidate_detail": "",
+      "verdict": "PROVEN (RED -> GREEN)"
+    },
+    {
+      "test": "test_11_option_like_command_args_no_segfault",
+      "prs": "#1576",
+      "expect_baseline": "RED",
+      "description": "Trailing option-like arg ('/bin/sh -i') must not SIGSEGV in static musl build",
+      "baseline_status": "FAIL",
+      "baseline_detail": "ttyd crashed with signal on option-like arg (rc=-11): b''",
+      "candidate_status": "PASS",
+      "candidate_detail": "",
+      "verdict": "PROVEN (RED -> GREEN)"
+    },
+    {
+      "test": "test_12_slow_http_headers_do_not_stall_pool",
+      "prs": "#1602",
+      "expect_baseline": "RED",
+      "description": "20 partial slow HTTP headers do not stall normal requests (pool=128)",
+      "baseline_status": "FAIL",
+      "baseline_detail": "",
+      "candidate_status": "PASS",
+      "candidate_detail": "",
+      "verdict": "PROVEN (RED -> GREEN)"
+    },
+    {
+      "test": "test_13_viaalink_cli_exact_invocation",
+      "prs": "CLI compat",
+      "expect_baseline": "REGRESSION_GUARD",
+      "description": "Exact Viaalink CLI flags work identically without regressions",
+      "baseline_status": "PASS",
+      "baseline_detail": "",
+      "candidate_status": "PASS",
+      "candidate_detail": "",
+      "verdict": "NO REGRESSION (GREEN -> GREEN)"
+    },
+    {
+      "test": "test_14_50_concurrent_sessions_stress",
+      "prs": "#1573, #1585, #1602",
+      "expect_baseline": "REGRESSION_GUARD",
+      "description": "2x50 concurrent WS sessions (100 total) pass with 0 stalls & low RSS",
+      "baseline_status": "PASS",
+      "baseline_detail": "",
+      "candidate_status": "PASS",
+      "candidate_detail": "",
+      "verdict": "NO REGRESSION (GREEN -> GREEN)"
+    },
+    {
+      "test": "test_15_high_output_stream_backpressure_and_clean_exit",
+      "prs": "#1598, #1573",
+      "expect_baseline": "REGRESSION_GUARD",
+      "description": "50k-line flood + PAUSE/RESUME backpressure, RSS cap, SIGTERM, 0 zombies",
+      "baseline_status": "PASS",
+      "baseline_detail": "",
+      "candidate_status": "PASS",
+      "candidate_detail": "",
+      "verdict": "NO REGRESSION (GREEN -> GREEN)"
+    },
+    {
+      "test": "test_16_unknown_uid_fails_closed",
+      "prs": "#1600",
+      "expect_baseline": "RED",
+      "description": "--uid without --gid derives primary GID and fails closed on unknown UID",
+      "baseline_status": "FAIL",
+      "baseline_detail": "Command '['/tmp/ttyd-rg-base/ttyd.x86_64', '-p', '60727', '-i', '127.0.0.1', '--uid', '999999', '/bin/sh']' timed out after 5 seconds",
+      "candidate_status": "PASS",
+      "candidate_detail": "",
+      "verdict": "PROVEN (RED -> GREEN)"
+    },
+    {
+      "test": "test_17_wave2_frontend_bundle_features",
+      "prs": "#1597, #1531, #1606, #1518/#1549/#1565, #1536",
+      "expect_baseline": "RED",
+      "description": "Wave 2 iOS safe-area, visualViewport, ZMODEM modal/caps, OSC 52, backoff reconnect",
+      "baseline_status": "FAIL",
+      "baseline_detail": "#1597 viewport-fit=cover missing from served HTML",
+      "candidate_status": "PASS",
+      "candidate_detail": "",
+      "verdict": "PROVEN (RED -> GREEN)"
+    },
+    {
+      "test": "test_18_pixel_window_size_validation",
+      "prs": "#1560",
+      "expect_baseline": "RED",
+      "description": "Validated ws_xpixel/ws_ypixel forwarding + negative/overflow rejection + stale clear",
+      "baseline_status": "FAIL",
+      "baseline_detail": "initial pixel size not forwarded: b'1/bin/sh (asd-dev2)2{ }python3 -c \\'import fcntl,struct,termios;r,c,x,y=struct.unpack(\"HHHH\",fcntl.ioctl(0,termios.TIOCGWINSZ,b\"\\\\0\"*8));print(f\"WINSZ={c}x{r}:{x}x{y}\")\\'\\r\\n$ WINSZ=100x30:0x0\\r\\n$ '",
+      "candidate_status": "PASS",
+      "candidate_detail": "",
+      "verdict": "PROVEN (RED -> GREEN)"
+    }
+  ]
+}
