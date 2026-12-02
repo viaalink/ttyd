@@ -87,3 +87,26 @@
 > Integrated exponential backoff (1s–30s) + `visibilitychange` reconnect and verified it against live disconnect/restart flows in Playwright. Two fixes we added during review:
 > 1. Preserved `event.code !== 1000` (and skipped `1008`/`1009`) so typing `exit` or hitting an auth/size policy close shows `Press ⏎ to Reconnect` instead of infinitely respawning shells.
 > 2. Moved the `visibilitychange` listener out of per-socket `this.disposables` into a component lifecycle list (`destroy()` on unmount) so `onSocketClose() -> this.dispose()` doesn't remove the wake handler before the user returns to the tab.
+
+---
+
+## Upstream Contribution Draft (DO NOT OPEN WITHOUT APPROVAL)
+
+### Draft PR to `tsl0922/ttyd`: `test: add black-box battle-test suite, Playwright visual suite, and CI job`
+
+**Title:** `test: add stdlib Python protocol/load suite, standalone Playwright visual suite, and CI job`
+
+**Body:**
+> Hi `@tsl0922`! While maintaining static builds of `ttyd` at Viaalink, we built a dependency-light test suite that helped us verify security fixes, concurrency stability, and frontend regressions across browsers and mobile viewports. We'd love to contribute it upstream so every PR gets automated protocol + browser regression coverage:
+>
+> ### What's included
+> 1. **`tests/battle_test.py`** (stdlib Python 3 only — zero external dependencies):
+>    - Protocol & security checks: Basic/token WS auth, exact WS path matching, zero-length/oversized frames, malformed JSON resize/init, `HEAD` requests, `--check-origin` (IPv4 + IPv6), `--ssl` plaintext rejection, `--deny-framing`, URL option blocklist, slow HTTP header pool exhaustion, and unknown `--uid` fail-closed.
+>    - Load & stability: 2×50 concurrent WebSocket terminal sessions + 50,000-line PTY output flood with `PAUSE`/`RESUME` backpressure, RSS ceiling check, clean `SIGTERM` shutdown, and 0 zombie children.
+>    - Exercises ~75.6% of C lines and ~93.2% of C functions under `gcov`/`lcov`, and passes cleanly under ASan + UBSan.
+> 2. **`tests/visual/`** (standalone `@playwright/test` only — no custom framework):
+>    - Deterministic terminal fixture (ANSI colors, box drawing, CJK + emoji alignment) tested across Chromium, WebKit, iPhone 14, and Pixel 7 inside `mcr.microsoft.com/playwright:v1.64.1-noble`.
+>    - Covers first-load fit, mobile safe-area & input zoom, `dom`/`canvas`/`webgl` renderer pixel baselines, OSC 52 clipboard (`c` and `p`), Basic Auth shell spawn, URL option blocklist, disconnect/reconnect overlays, and `--deny-framing` iframe blocking.
+> 3. **CI job** running native `-Wall -Wextra -Werror`, `clang-format --dry-run`, `battle_test.py`, `html.h` freshness check, and `tests/visual/`.
+>
+> Happy to trim or split this into smaller PRs (e.g., `battle_test.py` first, `tests/visual/` second) if you prefer!

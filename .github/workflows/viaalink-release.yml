@@ -31,16 +31,41 @@ jobs:
         env:
           BUILD_TARGET: ${{ matrix.target }}
         run: ./scripts/cross-build.sh
-      - name: Verify binary & battle-test (x86_64)
+      - name: Verify binary & battle-test (${{ matrix.target }})
         run: |
           set -euo pipefail
           BIN=$(ls build/ttyd* | head -n1)
           file "$BIN"
           ls -lh "$BIN"
-          if [ "${{ matrix.target }}" = "x86_64" ]; then
-            "$BIN" --version
-            python3 tests/battle_test.py "$BIN"
-          fi
+          case "${{ matrix.target }}" in
+            x86_64)
+              "$BIN" --version
+              python3 tests/battle_test.py "$BIN"
+              ;;
+            aarch64)
+              sudo apt-get install -y --no-install-recommends qemu-user-static
+              "$BIN" --version
+              python3 tests/battle_test.py "$BIN"
+              ;;
+            win32)
+              sudo apt-get install -y --no-install-recommends wine64
+              WINEDEBUG=-all wine64 "$BIN" --version || true
+              WINEDEBUG=-all wine64 "$BIN" -p 17681 -i 127.0.0.1 -a -F cmd.exe /c echo WIN32_OK &
+              WINE_PID=$!
+              trap 'kill "$WINE_PID" 2>/dev/null || true' EXIT
+              for i in $(seq 1 40); do
+                if curl -fsS http://127.0.0.1:17681/token >/tmp/win32-token.json 2>/dev/null; then
+                  break
+                fi
+                sleep 0.5
+              done
+              cat /tmp/win32-token.json
+              grep -q '"token"' /tmp/win32-token.json
+              curl -fsSI http://127.0.0.1:17681/ | grep -qi "X-Frame-Options: DENY"
+              curl -fsS --compressed http://127.0.0.1:17681/ | grep -q "viewport-fit=cover"
+              echo "win32 Wine smoke test passed!"
+              ;;
+          esac
       - uses: actions/upload-artifact@v4
         with:
           name: ttyd.${{ matrix.target }}
