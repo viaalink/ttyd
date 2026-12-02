@@ -894,6 +894,27 @@ def test_16_unknown_uid_fails_closed():
     )
 
 
+def test_17_wave2_frontend_bundle_features():
+    """Wave 2 (#1597, #1531, #1595/#1561/#1530, #1606, #1518/#1549/#1565, #1536): verify embedded frontend."""
+    with TtydServer(["-i", "127.0.0.1", "/bin/sh"]) as srv:
+        st, hdrs, body = http_request(srv.port, "GET", "/", headers={"Accept-Encoding": "identity"})
+        assert "200" in st, st
+        if hdrs.get("content-encoding") == "gzip":
+            body = gzip.decompress(body)
+        text = body.decode("utf-8", "replace")
+        for needle, label in [
+            ("viewport-fit=cover", "#1597 viewport-fit=cover"),
+            ("safe-area-inset-top", "#1597 safe-area inset CSS"),
+            ("visualViewport", "#1531 visualViewport mobile resize sync"),
+            ("Remote requests a file", "#1606 cancellable ZMODEM modal"),
+            ("refusing oversized ZMODEM offer", "#1606 ZMODEM offer size cap"),
+            ("Reconnecting in", "#1536 exponential backoff overlay"),
+            ("visibilitychange", "#1536 tab-wake reconnect"),
+            ("clipboard", "#1518/#1549/#1565 modern clipboard provider"),
+        ]:
+            assert needle in text, f"{label} missing from served HTML"
+
+
 # ---------------------------------------------------------------------------
 # Runner
 # ---------------------------------------------------------------------------

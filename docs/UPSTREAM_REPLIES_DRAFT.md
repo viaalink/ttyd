@@ -59,3 +59,31 @@
 > - `#1609` + `#1592`: Verified IPv4 and bracketed IPv6 (`[::1]`) origin checks and integrated the HTTP/2 `:authority` fallback cleanly alongside `#1609`.
 > - `#1613`: `HEAD /` and `HEAD /token` return accurate `Content-Length` with 0-byte bodies.
 > - `#1602`: 20 simultaneous stalled/partial HTTP header sockets no longer stall normal requests (`< 0.1s` response time).
+
+---
+
+## Wave 2 — Frontend, Mobile & Clipboard Bundle (`#1597`, `#1531`, `#1595`, `#1561`, `#1530`, `#1606`, `#1518`, `#1549`, `#1565`, `#1536`)
+
+### Draft reply for `#1597` (`@dem0ns`) & `#1531` (`@someonegg`)
+> Integrated and browser-tested both `#1597` and `#1531` together in our static builds (`viaalink/ttyd-builds`):
+> - Verified `viewport-fit=cover`, safe-area inset padding, `16px` helper textarea font size (prevents iOS focus zoom), `visualViewport` resize/scroll sync, and theme background syncing.
+> - Two small integration notes from combining them: (1) `#1531` accidentally dropped the `<meta name="viewport">` tag in `template.html`, so we kept `#1597`'s `viewport-fit=cover` tag; (2) switching `.terminal` to `box-sizing: border-box; height: 100%;` prevents vertical overflow when safe-area insets are non-zero while remaining exact for `@xterm/addon-fit`'s `proposeDimensions()`.
+
+### Draft reply for `#1595` (`@neilbrookins`), `#1561` (`@jolly-exe`) & `#1530` (`@someonegg`)
+> Combined and verified all three in Chromium/WebKit:
+> - `#1530`: `Number.parseFloat` fixes fractional URL params like `?lineHeight=1.2`.
+> - `#1561`: single `fitAddon.fit()` after `applyPreferences()` + Preact `ref` void return fix.
+> - `#1595`: one-shot `terminal.onRender` refit inside `setRendererType()` covers async WebGL/Canvas cell-measurement differences cleanly on first load.
+
+### Draft reply for `#1606` (`@dem0ns`)
+> Integrated alongside `#1605` and verified in Playwright: the ZMODEM send modal now dismisses cleanly on `Escape`, backdrop click, or `×` (restoring terminal input), and remote download offers prompt via `window.confirm` with 256/512 MiB caps. One small tweak we made: incrementing `totalAccepted` only *after* `window.confirm` returns true so declined offers don't consume the session quota.
+
+### Draft reply for `#1518` (`@aaradhyaberisfdc`), `#1549` (`@themoonisacheese`) & `#1565` (`@mdj2812`)
+> Synthesized all three into a single clipboard helper in `viaalink/ttyd`:
+> - Uses `#1518`'s `TtydClipboardProvider` so all OSC 52 selection types (including `tmux`'s `'p'`) work with `@xterm/addon-clipboard`'s proper UTF-8 Base64 decoding (avoiding raw `atob()` UTF-8 corruption in `#1565`).
+> - Tries `navigator.clipboard.writeText()` first (replacing bare `document.execCommand('copy')` from `#1549` commit `87a506e`) and falls back to an offscreen `<textarea>` + `execCommand('copy')` for insecure HTTP LAN origins or async OSC 52 frames without user activation.
+
+### Draft reply for `#1536` (`@hndrewaall`)
+> Integrated exponential backoff (1s–30s) + `visibilitychange` reconnect and verified it against live disconnect/restart flows in Playwright. Two fixes we added during review:
+> 1. Preserved `event.code !== 1000` (and skipped `1008`/`1009`) so typing `exit` or hitting an auth/size policy close shows `Press ⏎ to Reconnect` instead of infinitely respawning shells.
+> 2. Moved the `visibilitychange` listener out of per-socket `this.disposables` into a component lifecycle list (`destroy()` on unmount) so `onSocketClose() -> this.dispose()` doesn't remove the wake handler before the user returns to the tab.

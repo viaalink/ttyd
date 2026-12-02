@@ -101,8 +101,17 @@ jobs:
           - \`#1584\` (\`@someonegg\`) — Use \`preverify_ok\` for OpenSSL mTLS client cert verification
           - \`#1602\` (\`@dem0ns\`) — Raise HTTP header pool to 128 and shorten idle timeout to 5s
 
+          ### Included Upstream Frontend, Mobile & Clipboard PRs (Wave 2)
+          - \`#1597\` (\`@dem0ns\`) — iOS \`viewport-fit=cover\`, safe-area insets (\`box-sizing: border-box\`), and 16px helper textarea (prevents iOS focus zoom)
+          - \`#1531\` (\`@someonegg\`) — \`window.visualViewport\` mobile soft-keyboard resize/scroll sync, theme background sync, and touch scrolling
+          - \`#1595\` (\`@neilbrookins\`), \`#1561\` (\`@jolly-exe\`) & \`#1530\` (\`@someonegg\`) — Float URL query parsing (\`parseFloat\`), post-preferences refit, and post-renderer \`onRender\` refit
+          - \`#1606\` (\`@dem0ns\`) — Cancellable ZMODEM upload modal (\`Esc\`/backdrop/\`×\`) and explicit download confirmation with 256/512 MiB size caps
+          - \`#1518\` (\`@aaradhyaberisfdc\`), \`#1549\` (\`@themoonisacheese\`, clipboard commit only) & \`#1565\` (\`@mdj2812\`) — Modern \`navigator.clipboard\` + UTF-8-safe fallback supporting all OSC 52 selection types (including \`tmux\` \`p\`)
+          - \`#1536\` (\`@hndrewaall\`) — Exponential backoff (1s–30s) + \`visibilitychange\` tab-wake auto-reconnect (hardened to skip close codes \`1000\`/\`1008\`/\`1009\` and keep wake listener alive across closes)
+          - Frontend bundler/devDependency CVE remediation (\`webpack 5.113.0\`, 0 moderate+ advisories in \`yarn npm audit\`, cleanly regenerated \`src/html.h\`)
+
           ### Verification
-          - All 16 automated security, Viaalink CLI compatibility, 2x50 concurrent session stress, and 50k-line flood backpressure tests passed (\`tests/battle_test.py\`).
+          - All 17 automated security, Wave 2 frontend, Viaalink CLI compatibility, 2x50 concurrent session stress, and 50k-line flood backpressure tests passed (\`tests/battle_test.py\`).
           - Verify downloads with \`sha256sum -c SHA256SUMS.txt\`.
           EOF
           if gh release view "${TAG}" &>/dev/null; then
