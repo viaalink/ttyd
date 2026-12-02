@@ -28,6 +28,7 @@ ttyd is a simple command-line tool for sharing terminal over the web.
 
 - Install with [Homebrew](http://brew.sh): `brew install ttyd`
 - Install with [MacPorts](https://www.macports.org): `sudo port install ttyd`
+- [Build self-contained hardened binary from source](docs/macos-build.md)
 
 ## Install on Linux & BSD
 
