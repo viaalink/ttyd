@@ -658,7 +658,9 @@ int main(int argc, char **argv) {
     uv_signal_start(&signals[i], signal_cb, sig_nums[i]);
   }
 
-  lws_service(context, 0);
+  // Run the foreign libuv loop directly so ttyd works with both libwebsockets 4.x
+  // and 5.1+ (where lws_service() switched to UV_RUN_ONCE).
+  uv_run(server->loop, UV_RUN_DEFAULT);
 
   for (int i = 0; i < sig_count; i++) {
     uv_signal_stop(&signals[i]);
