@@ -95,33 +95,53 @@ Run `battle_test.py` against aarch64 via `qemu-user-static`. For win32, at least
 
 ## Related repos (separate work, not on this branch)
 
-**`ext/playwright-terminal-kit`** (`@accelerated-software-development/playwright-terminal-kit`
-0.2.0). Used for testing *programs inside* a terminal (via CLI menus, fzf, tmux), not for ttyd
-itself. Fix before anyone relies on it:
-- `WebSocketClient` never performs ttyd's handshake: it opens the socket without the `tty`
-  subprotocol and never sends the init JSON (`{AuthToken, columns, rows}`), so ttyd never spawns
-  the command. Only a config-schema unit test touches it. Fix: fetch `<base>/token`, connect
-  with subprotocol `tty`, send the init JSON, support `arg=` URL args and a
-  `rejectUnauthorized` option; add an integration test against a real ttyd.
-- Its message codes are wrong. ttyd (`src/server.h`) uses, client → server: `INPUT '0'`,
-  `RESIZE_TERMINAL '1'`, `PAUSE '2'`, `RESUME '3'`, `JSON_DATA '{'`; server → client:
-  `OUTPUT '0'`, `SET_WINDOW_TITLE '1'`, `SET_PREFERENCES '2'`. The kit sends input as `'1'`
-  (which ttyd reads as a resize) and uses `'2'/'3'/'4'/'6'` for the rest.
+**npm releases are not yours.** Claude handles every npm publish, deprecation and dist-tag.
+Bring each package to release-ready (builds, all tests green, version bumped, CHANGELOG entry,
+`npm pack --dry-run` contents correct), commit, and stop. Do not run `npm publish`,
+`npm deprecate` or `npm dist-tag`, and do not add a publish workflow that fires on its own.
+
+### A. `@viaalink/ttyd-client`: the base package (from `ext/ASD-ttyd-client-node`)
+Kelvin's `asd-ttyd-client` 0.0.2 is the **only working** headless ttyd client we have: tests and
+scripts use it to make calls to a terminal over WebSocket without a browser. Its handshake is
+correct: fetch `<base>/token`, connect with subprotocol `tty`, send `{"AuthToken": ...}`.
+It becomes the one ttyd protocol implementation that everything else builds on.
+
+1. TypeScript + ESM build, same setup as `ext/playwright-video-merge` (tsup, vitest, lint,
+   format, CI). Only runtime dependency: `ws`.
+2. Keep its logic; fix its flaws: it logs the token to the console, hardcodes `wss://`
+   (support `ws://` and `wss://` from the server URL), does not URL-encode the command
+   (`arg=` values), and sends a stray `ping` message.
+3. Use ttyd's real message codes (`src/server.h`): client → server `INPUT '0'`,
+   `RESIZE_TERMINAL '1'`, `PAUSE '2'`, `RESUME '3'`, `JSON_DATA '{'`; server → client
+   `OUTPUT '0'`, `SET_WINDOW_TITLE '1'`, `SET_PREFERENCES '2'`. Init JSON carries
+   `AuthToken`, `columns`, `rows`.
+4. API: keep the one-shot run-a-command call (old `exexViaTTYD` behaviour), and add a session
+   object: `connect()`, `write(input)`, `press(key)`, `resize(cols, rows)`,
+   `waitForText(text|RegExp, timeout)`, `execute(command)` returning output, `close()`.
+   Options: Basic auth, `--url-arg` args, custom base path, `rejectUnauthorized`.
+5. Integration tests against a real ttyd binary (our `viaalink/ttyd-builds` build): plain,
+   with `-c` credentials, with `--base-path`, with `--url-arg`, after the hardened WS auth
+   (#1599/#1580), resize, and a large-output run.
+6. `package.json`: name `@viaalink/ttyd-client`, version `0.1.0`, `repository`/`bugs`/`homepage`
+   under `github.com/viaalink`, MIT, author Viaalink.
+7. In the old package, prepare (do not publish) a last `asd-ttyd-client` version that only
+   re-exports `@viaalink/ttyd-client`, plus the deprecation message text, for Claude to
+   release.
+
+### B. `@viaalink/playwright-terminal-kit` (`ext/playwright-terminal-kit`)
+Used for testing *programs inside* a terminal (via CLI menus, fzf, tmux), not for ttyd itself.
+Start after A is release-ready.
+- Delete its own WebSocket protocol code and build `WebSocketClient` on `@viaalink/ttyd-client`
+  (keep the kit's public API where it can). The current code never does ttyd's handshake and
+  uses the wrong message codes, so nothing it sends reaches the shell correctly.
 - `TtydServer` passes `-c` with `encodeURIComponent(user):encodeURIComponent(pass)`; passwords
   with special characters will not match. Pass them raw.
 - Snapshots are text only; add `toHaveScreenshot`-based pixel snapshots.
 - Docs and binary lookup should point at `viaalink/ttyd-builds`, not apt / tsl0922.
-- Rename to `@viaalink/playwright-terminal-kit`, same pattern as `ext/playwright-video-merge`
-  (deprecated shim package re-exporting the new name; fix `repository`/`bugs`/`homepage` URLs).
+- Rename from `@accelerated-software-development/playwright-terminal-kit` to
+  `@viaalink/playwright-terminal-kit` with the same shim pattern as `ext/playwright-video-merge`
+  (prepare the shim; Claude publishes and deprecates). Fix `repository`/`bugs`/`homepage` URLs.
 - Retire the older copy `ext/.asd/local/npm-playwright-ttyd` (`@asd-engineering/playwright-ttyd`).
-
-**`ext/ASD-ttyd-client-node`** (`asd-ttyd-client` 0.0.2). Built so tests can make calls to a
-terminal over WebSocket (run a command, collect its output) without a browser. Its handshake is
-the working reference (token, `tty` subprotocol, `AuthToken`). Port that handshake into the kit's
-`WebSocketClient` so the kit keeps this ability, and do not copy its flaws: it logs the token to
-the console, hardcodes `wss://`, does not URL-encode the command, and sends a stray `ping`
-message. When the kit covers it with a passing integration test, deprecate this package in
-favour of the kit.
 
 **`ext/.asd/modules/ttyd`** (via CLI). Pins tsl0922 `1.7.7`; `scripts/api.ts:178` works around
 the `-i` segfault that #1576 fixes in our build. Switching the pin to `viaalink/ttyd-builds`
