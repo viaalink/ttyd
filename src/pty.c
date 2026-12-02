@@ -61,9 +61,14 @@ void pty_buf_free(pty_buf_t *buf) {
   free(buf);
 }
 
+#ifndef _WIN32
+static void pty_reconnect_out(pty_process *process);
+#endif
+
 static void read_cb(uv_stream_t *stream, ssize_t n, const uv_buf_t *buf) {
   uv_read_stop(stream);
   pty_process *process = (pty_process *)stream->data;
+  process->paused = true;
   if (n <= 0) {
     if (n == UV_ENOBUFS || n == 0) {
       // n == 0 is libuv's EAGAIN: the fd polled readable but read() had nothing
@@ -71,12 +76,30 @@ static void read_cb(uv_stream_t *stream, ssize_t n, const uv_buf_t *buf) {
       // MUST restart it here — returning would leave this pty unread for the
       // life of the connection while the websocket stays open on pings, i.e.
       // a permanently blank terminal that only a ttyd restart clears.
-      uv_read_start(stream, alloc_cb, read_cb);
+      pty_resume(process);
       goto done;
     }
+#ifndef _WIN32
+    // The PTY master can briefly return EIO when the slave side is revoked
+    // and reopened (e.g. login(1) calls vhangup() before re-attaching the
+    // controlling terminal). libuv reacts to any read error by clearing
+    // UV_HANDLE_READABLE/WRITABLE on the stream and stopping its io_watcher,
+    // so the uv_pipe_t becomes permanently unusable even though the underlying
+    // kernel master fd recovers. Schedule a dup+reopen of process->out while
+    // the child is still running; if the child is exiting, async_cb/process_free
+    // will cancel the timer before it fires.
+    if (n == UV_EIO && process_running(process)) {
+      pty_reconnect_out(process);
+      goto done;
+    }
+    process->reconnect_attempts = 0;
+#endif
     process->read_cb(process, NULL, true);
     goto done;
   }
+#ifndef _WIN32
+  process->reconnect_attempts = 0;
+#endif
   process->read_cb(process, pty_buf_init(buf->base, (size_t)n), false);
 
 done:
@@ -117,6 +140,13 @@ void process_free(pty_process *process) {
   if (process->pty != NULL) pClosePseudoConsole(process->pty);
   if (process->handle != NULL) CloseHandle(process->handle);
 #else
+  if (process->reconnect_timer != NULL) {
+    process->reconnect_timer->data = NULL;
+    uv_timer_stop(process->reconnect_timer);
+    uv_close((uv_handle_t *)process->reconnect_timer, close_cb);
+    process->reconnect_timer = NULL;
+  }
+  process->reconnecting = false;
   close(process->pty);
   uv_thread_join(&process->tid);
 #endif
@@ -130,16 +160,30 @@ void process_free(pty_process *process) {
 }
 
 void pty_pause(pty_process *process) {
-  if (process == NULL) return;
+  if (process == NULL || process->out == NULL) return;
   if (process->paused) return;
+  process->paused = true;
   uv_read_stop((uv_stream_t *)process->out);
 }
 
 void pty_resume(pty_process *process) {
-  if (process == NULL) return;
+  if (process == NULL || process->out == NULL) return;
+#ifndef _WIN32
+  if (process->reconnecting) return;
+#endif
   if (!process->paused) return;
   process->out->data = process;
-  uv_read_start((uv_stream_t *)process->out, alloc_cb, read_cb);
+  int err = uv_read_start((uv_stream_t *)process->out, alloc_cb, read_cb);
+  if (err != 0) {
+    process->paused = true;
+#ifndef _WIN32
+    if ((err == UV_EIO || err == UV_EBADF || err == UV_EINVAL || err == UV_ENOTCONN) && process_running(process)) {
+      pty_reconnect_out(process);
+    }
+#endif
+    return;
+  }
+  process->paused = false;
 }
 
 int pty_write(pty_process *process, pty_buf_t *buf) {
@@ -498,10 +542,15 @@ int pty_spawn(pty_process *process, pty_read_cb read_cb, pty_exit_cb exit_cb) {
   process->pty = master;
   process->pid = pid;
   process->paused = true;
+  process->reconnect_attempts = 0;
+  process->reconnecting = false;
   process->read_cb = read_cb;
   process->exit_cb = exit_cb;
   process->async.data = process;
   uv_async_init(process->loop, &process->async, async_cb);
+  process->reconnect_timer = xmalloc(sizeof(uv_timer_t));
+  uv_timer_init(process->loop, process->reconnect_timer);
+  process->reconnect_timer->data = process;
   uv_thread_create(&process->tid, wait_cb, process);
 
   return 0;
@@ -511,5 +560,74 @@ error:
   uv_kill(pid, SIGKILL);
   waitpid(pid, NULL, 0);
   return status;
+}
+
+// Bounded exponential backoff for re-arming process->out after transient EIO
+// on the PTY master (e.g. login(1) vhangup() before reopening the slave tty).
+// 12 attempts starting at 20ms and capped at 200ms (~1.8s total) accommodates
+// slower embedded/ARM boards while still terminating cleanly if the child dies.
+#define PTY_RECONNECT_MAX_ATTEMPTS 12
+#define PTY_RECONNECT_BASE_DELAY_MS 20
+#define PTY_RECONNECT_MAX_DELAY_MS 200
+
+static void reconnect_timer_cb(uv_timer_t *timer) {
+  pty_process *process = (pty_process *)timer->data;
+  if (process == NULL) return;
+
+  // Tear down the poisoned pipe (the dup'd fd is closed asynchronously by libuv).
+  if (process->out != NULL) {
+    uv_read_stop((uv_stream_t *)process->out);
+    uv_close((uv_handle_t *)process->out, close_cb);
+    process->out = NULL;
+  }
+
+  // Child exited while we were backing off; async_cb handles exit delivery.
+  if (!process_running(process)) {
+    process->reconnecting = false;
+    return;
+  }
+
+  // The kernel master fd (process->pty) remains valid; dup() + uv_pipe_open()
+  // creates a fresh readable handle.
+  process->out = xmalloc(sizeof(uv_pipe_t));
+  uv_pipe_init(process->loop, process->out, 0);
+
+  if (!fd_duplicate(process->pty, process->out)) {
+    fprintf(stderr, "pty reconnect: fd_duplicate failed for pid %d\n", process->pid);
+    uv_close((uv_handle_t *)process->out, close_cb);
+    process->out = NULL;
+    process->reconnecting = false;
+    process->read_cb(process, NULL, true);
+    return;
+  }
+
+  process->reconnecting = false;
+  process->paused = true;
+  pty_resume(process);
+}
+
+static void pty_reconnect_out(pty_process *process) {
+  if (process == NULL || process->reconnect_timer == NULL) {
+    if (process != NULL) process->read_cb(process, NULL, true);
+    return;
+  }
+  if (process->reconnecting) return;
+
+  if (process->reconnect_attempts >= PTY_RECONNECT_MAX_ATTEMPTS) {
+    process->reconnect_attempts = 0;
+    process->reconnecting = false;
+    process->read_cb(process, NULL, true);
+    return;
+  }
+
+  uint64_t delay = (uint64_t)PTY_RECONNECT_BASE_DELAY_MS
+                   << (process->reconnect_attempts < 4 ? process->reconnect_attempts : 4);
+  if (delay > PTY_RECONNECT_MAX_DELAY_MS) delay = PTY_RECONNECT_MAX_DELAY_MS;
+  process->reconnect_attempts++;
+  process->reconnecting = true;
+  if (uv_timer_start(process->reconnect_timer, reconnect_timer_cb, delay, 0) != 0) {
+    process->reconnecting = false;
+    process->read_cb(process, NULL, true);
+  }
 }
 #endif

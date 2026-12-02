@@ -37,6 +37,9 @@ struct pty_process_ {
 #else
   pid_t pty;
   uv_thread_t tid;
+  uv_timer_t *reconnect_timer;
+  int reconnect_attempts;
+  bool reconnecting;
 #endif
   char **argv;
   char **envp;
