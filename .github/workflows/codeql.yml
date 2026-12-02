@@ -1,0 +1,46 @@
+name: CodeQL
+
+on:
+  push:
+    branches: [viaalink]
+  pull_request:
+    branches: [viaalink]
+  schedule:
+    - cron: "30 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+  security-events: write
+
+jobs:
+  analyze:
+    name: CodeQL (${{ matrix.language }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - language: c-cpp
+            build-mode: manual
+          - language: javascript-typescript
+            build-mode: none
+    steps:
+      - uses: actions/checkout@v4
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.build-mode }}
+      - name: Build native C target for CodeQL
+        if: matrix.language == 'c-cpp'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake pkg-config \
+            libuv1-dev libjson-c-dev libwebsockets-dev libssl-dev zlib1g-dev
+          cmake -B build-codeql -DCMAKE_BUILD_TYPE=RelWithDebInfo
+          cmake --build build-codeql -j"$(nproc)"
+      - uses: github/codeql-action/analyze@v3
+        with:
+          category: "/language:${{ matrix.language }}"

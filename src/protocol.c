@@ -42,7 +42,13 @@ static int send_initial_message(struct lws *wsi, int index) {
   return lws_write(wsi, p, (size_t)n, LWS_WRITE_BINARY);
 }
 
-static json_object *parse_window_size(const char *buf, size_t len, uint16_t *cols, uint16_t *rows) {
+#ifdef TTYD_FUZZING
+#define TTYD_FUZZ_LINKAGE
+#else
+#define TTYD_FUZZ_LINKAGE static
+#endif
+
+TTYD_FUZZ_LINKAGE json_object *parse_window_size(const char *buf, size_t len, uint16_t *cols, uint16_t *rows) {
   json_tokener *tok = json_tokener_new();
   json_object *obj = json_tokener_parse_ex(tok, buf, len);
   json_tokener_free(tok);
@@ -56,11 +62,11 @@ static json_object *parse_window_size(const char *buf, size_t len, uint16_t *col
   return obj;
 }
 
-static bool check_host_origin(struct lws *wsi) {
+TTYD_FUZZ_LINKAGE bool check_origin_against_host(const char *origin, const char *host) {
+  if (origin == NULL || origin[0] == '\0' || host == NULL || host[0] == '\0') return false;
+
   char buf[256];
-  memset(buf, 0, sizeof(buf));
-  int len = lws_hdr_copy(wsi, buf, (int)sizeof(buf), WSI_TOKEN_ORIGIN);
-  if (len <= 0) return false;
+  snprintf(buf, sizeof(buf), "%s", origin);
 
   const char *prot, *address, *path;
   int port;
@@ -82,6 +88,15 @@ static bool check_host_origin(struct lws *wsi) {
       snprintf(origin_host, sizeof(origin_host), "%s:%d", address, port);
   }
 
+  return strcasecmp(origin_host, host) == 0;
+}
+
+static bool check_host_origin(struct lws *wsi) {
+  char buf[256];
+  memset(buf, 0, sizeof(buf));
+  int len = lws_hdr_copy(wsi, buf, (int)sizeof(buf), WSI_TOKEN_ORIGIN);
+  if (len <= 0) return false;
+
   char host_buf[256];
   memset(host_buf, 0, sizeof(host_buf));
   len = lws_hdr_copy(wsi, host_buf, (int)sizeof(host_buf), WSI_TOKEN_HOST);
@@ -93,7 +108,7 @@ static bool check_host_origin(struct lws *wsi) {
   if (len <= 0) len = lws_hdr_copy(wsi, host_buf, (int)sizeof(host_buf), WSI_TOKEN_HTTP_COLON_AUTHORITY);
 #endif
 
-  return len > 0 && strcasecmp(origin_host, host_buf) == 0;
+  return len > 0 && check_origin_against_host(buf, host_buf);
 }
 
 static pty_ctx_t *pty_ctx_init(struct pss_tty *pss) {

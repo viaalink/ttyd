@@ -106,3 +106,77 @@ jobs:
         with:
           name: visual-test-results
           path: tests/visual/test-results
+
+  sanitizers:
+    name: ASan + UBSan Battle-Test
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install native build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake pkg-config openssl python3 \
+            libuv1-dev libjson-c-dev libwebsockets-dev libssl-dev zlib1g-dev
+      - name: Build with ASan + UBSan
+        run: |
+          cmake -B build-asan -DCMAKE_BUILD_TYPE=RelWithDebInfo -DTTYD_WERROR=ON -DTTYD_SANITIZE=ON
+          cmake --build build-asan -j"$(nproc)"
+      - name: Run battle-test suite under ASan + UBSan
+        env:
+          ASAN_OPTIONS: detect_leaks=0:halt_on_error=1:abort_on_error=1
+          UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
+        run: python3 tests/battle_test.py ./build-asan/ttyd
+
+  fuzz:
+    name: libFuzzer (protocol WS & origin check)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install clang & fuzzer runtime
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            clang libclang-rt-18-dev pkg-config \
+            libuv1-dev libjson-c-dev libwebsockets-dev libssl-dev zlib1g-dev
+      - name: Build & run libFuzzer harnesses (60s per target)
+        run: |
+          set -euo pipefail
+          mkdir -p build-fuzz /tmp/corpus_ws /tmp/corpus_origin
+          FUZZ_CFLAGS="-g -O1 -D_GNU_SOURCE -DTTYD_FUZZING -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer -iquote src -I/usr/include/json-c"
+          FUZZ_LIBS="-lwebsockets -ljson-c -luv -lutil -lz -lssl -lcrypto"
+          clang $FUZZ_CFLAGS tests/fuzz/fuzz_protocol_ws.c src/protocol.c src/pty.c src/utils.c -o build-fuzz/fuzz_protocol_ws $FUZZ_LIBS
+          clang $FUZZ_CFLAGS tests/fuzz/fuzz_origin_check.c src/protocol.c src/pty.c src/utils.c -o build-fuzz/fuzz_origin_check $FUZZ_LIBS
+          ./build-fuzz/fuzz_protocol_ws -max_total_time=60 -print_final_stats=1 /tmp/corpus_ws tests/fuzz/corpus_ws
+          ./build-fuzz/fuzz_origin_check -max_total_time=60 -print_final_stats=1 /tmp/corpus_origin tests/fuzz/corpus_origin
+
+  static-analysis-and-coverage:
+    name: cppcheck & gcov/lcov Coverage
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install cppcheck, lcov & build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake pkg-config cppcheck lcov openssl python3 \
+            libuv1-dev libjson-c-dev libwebsockets-dev libssl-dev zlib1g-dev
+      - name: Run cppcheck static analysis
+        run: |
+          cppcheck --enable=warning,performance,portability --error-exitcode=1 \
+            --inline-suppr --suppress=missingIncludeSystem \
+            src/http.c src/protocol.c src/pty.c src/server.c src/utils.c
+      - name: Build with coverage & run battle-test suite
+        run: |
+          cmake -B build-cov -DCMAKE_BUILD_TYPE=Debug -DTTYD_COVERAGE=ON
+          cmake --build build-cov -j"$(nproc)"
+          python3 tests/battle_test.py ./build-cov/ttyd
+          lcov --capture --directory build-cov --output-file build-cov/coverage.info --ignore-errors mismatch,gcov
+          lcov --summary build-cov/coverage.info
+          genhtml build-cov/coverage.info --output-directory build-cov/coverage-html --ignore-errors source
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ttyd-lcov-coverage
+          path: |
+            build-cov/coverage.info
+            build-cov/coverage-html

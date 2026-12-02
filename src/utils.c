@@ -179,11 +179,15 @@ const char *quote_arg(const char *arg) {
 }
 
 void print_error(char *func) {
-  LPVOID buffer;
+  LPVOID buffer = NULL;
   DWORD dw = GetLastError();
-  FormatMessage(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS, NULL, dw,
-                MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT), (LPTSTR)&buffer, 0, NULL);
-  wprintf(L"== %s failed with error %d: %s", func, dw, buffer);
-  LocalFree(buffer);
+  DWORD n = FormatMessage(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS,
+                          NULL, dw, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT), (LPTSTR)&buffer, 0, NULL);
+  if (n > 0 && buffer != NULL) {
+    wprintf(L"== %s failed with error %lu: %s", func, (unsigned long)dw, (LPCWSTR)buffer);
+    LocalFree(buffer);
+  } else {
+    wprintf(L"== %s failed with error %lu\n", func, (unsigned long)dw);
+  }
 }
 #endif
