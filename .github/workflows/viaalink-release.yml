@@ -62,8 +62,10 @@ jobs:
               done
               cat /tmp/win32-token.json
               grep -q '"token"' /tmp/win32-token.json
-              curl -fsSI http://127.0.0.1:17681/ | grep -qi "X-Frame-Options: DENY"
-              curl -fsS --compressed http://127.0.0.1:17681/ | grep -q "viewport-fit=cover"
+              curl -fsSI http://127.0.0.1:17681/ -o /tmp/win32-head.txt
+              grep -qi "X-Frame-Options: DENY" /tmp/win32-head.txt
+              curl -fsS --compressed http://127.0.0.1:17681/ -o /tmp/win32-index.html
+              grep -q "viewport-fit=cover" /tmp/win32-index.html
               echo "win32 Wine smoke test passed!"
               ;;
           esac
