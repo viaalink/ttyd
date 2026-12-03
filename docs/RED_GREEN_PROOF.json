@@ -188,7 +188,7 @@
       "expect_baseline": "RED",
       "description": "--uid without --gid derives primary GID and fails closed on unknown UID",
       "baseline_status": "FAIL",
-      "baseline_detail": "Command '['/tmp/ttyd-rg-base/ttyd.x86_64', '-p', '60727', '-i', '127.0.0.1', '--uid', '999999', '/bin/sh']' timed out after 5 seconds",
+      "baseline_detail": "Command '['<baseline-ttyd>', '-p', '60727', '-i', '127.0.0.1', '--uid', '999999', '/bin/sh']' timed out after 5 seconds",
       "candidate_status": "PASS",
       "candidate_detail": "",
       "verdict": "PROVEN (RED -> GREEN)"
@@ -197,7 +197,7 @@
       "test": "test_17_wave2_frontend_bundle_features",
       "prs": "#1597, #1531, #1606, #1518/#1549/#1565, #1536",
       "expect_baseline": "RED",
-      "description": "Wave 2 iOS safe-area, visualViewport, ZMODEM modal/caps, OSC 52, backoff reconnect",
+      "description": "Frontend bundle: iOS safe-area, visualViewport, ZMODEM modal/caps, OSC 52, backoff reconnect",
       "baseline_status": "FAIL",
       "baseline_detail": "#1597 viewport-fit=cover missing from served HTML",
       "candidate_status": "PASS",
@@ -210,7 +210,7 @@
       "expect_baseline": "RED",
       "description": "Validated ws_xpixel/ws_ypixel forwarding + negative/overflow rejection + stale clear",
       "baseline_status": "FAIL",
-      "baseline_detail": "initial pixel size not forwarded: b'1/bin/sh (asd-dev2)2{ }python3 -c \\'import fcntl,struct,termios;r,c,x,y=struct.unpack(\"HHHH\",fcntl.ioctl(0,termios.TIOCGWINSZ,b\"\\\\0\"*8));print(f\"WINSZ={c}x{r}:{x}x{y}\")\\'\\r\\n$ WINSZ=100x30:0x0\\r\\n$ '",
+      "baseline_detail": "initial pixel size not forwarded: b'1/bin/sh (<host>)2{ }python3 -c \\'import fcntl,struct,termios;r,c,x,y=struct.unpack(\"HHHH\",fcntl.ioctl(0,termios.TIOCGWINSZ,b\"\\\\0\"*8));print(f\"WINSZ={c}x{r}:{x}x{y}\")\\'\\r\\n$ WINSZ=100x30:0x0\\r\\n$ '",
       "candidate_status": "PASS",
       "candidate_detail": "",
       "verdict": "PROVEN (RED -> GREEN)"

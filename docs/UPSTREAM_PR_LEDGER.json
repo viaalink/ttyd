@@ -16,193 +16,193 @@
     "upstream_pr": 1613,
     "author": "jlu-lujing",
     "title": "fix: omit HTTP response body for HEAD requests",
-    "status": "merged-wave1",
-    "viaalink_ref": "v1.7.7-viaalink.2 (Wave 1)",
-    "relation": "Wave 1 Security & Stability",
+    "status": "merged-v2-security",
+    "viaalink_ref": "v1.7.7-viaalink.2 (v1.7.7-viaalink.2 security batch)",
+    "relation": "v1.7.7-viaalink.2 Security & Stability",
     "agy": "MERGE",
-    "claude": "APPROVED (Wave 1+2 audit)",
-    "vibe": "APPROVED (Wave 1+2 audit)",
-    "summary": "Merged & battle-tested (`tests/battle_test.py`) in Wave 1 of `v1.7.7-viaalink.2`."
+    "claude": "APPROVED (v1.7.7-viaalink.2 audit)",
+    "vibe": "APPROVED (v1.7.7-viaalink.2 audit)",
+    "summary": "Merged & battle-tested (`tests/battle_test.py`) in v1.7.7-viaalink.2 security batch of `v1.7.7-viaalink.2`."
   },
   {
     "upstream_pr": 1612,
     "author": "jlu-lujing",
     "title": "fix: require exact WebSocket path match",
     "status": "superseded",
-    "viaalink_ref": "v1.7.7-viaalink.2 (Wave 1)",
+    "viaalink_ref": "v1.7.7-viaalink.2 (v1.7.7-viaalink.2 security batch)",
     "relation": "Duplicate / Superseded",
     "agy": "SUPERSEDED",
     "claude": "SUPERSEDED",
     "vibe": "SUPERSEDED",
-    "summary": "Superseded by `#1585` (merged in Wave 1 \u2014 avoids `size_t` underflow and also frees `pss->args`)."
+    "summary": "Superseded by `#1585` (merged in v1.7.7-viaalink.2 security batch \u2014 avoids `size_t` underflow and also frees `pss->args`)."
   },
   {
     "upstream_pr": 1611,
     "author": "josegonzalez",
     "title": "server: stop logging the credential at startup",
-    "status": "merged-wave1",
-    "viaalink_ref": "v1.7.7-viaalink.2 (Wave 1)",
-    "relation": "Wave 1 Security & Stability",
+    "status": "merged-v2-security",
+    "viaalink_ref": "v1.7.7-viaalink.2 (v1.7.7-viaalink.2 security batch)",
+    "relation": "v1.7.7-viaalink.2 Security & Stability",
     "agy": "MERGE",
-    "claude": "APPROVED (Wave 1+2 audit)",
-    "vibe": "APPROVED (Wave 1+2 audit)",
-    "summary": "Merged & battle-tested (`tests/battle_test.py`) in Wave 1 of `v1.7.7-viaalink.2`."
+    "claude": "APPROVED (v1.7.7-viaalink.2 audit)",
+    "vibe": "APPROVED (v1.7.7-viaalink.2 audit)",
+    "summary": "Merged & battle-tested (`tests/battle_test.py`) in v1.7.7-viaalink.2 security batch of `v1.7.7-viaalink.2`."
   },
   {
     "upstream_pr": 1610,
     "author": "josegonzalez",
     "title": "http: add --deny-framing to refuse rendering in a frame",
-    "status": "merged-wave1",
-    "viaalink_ref": "v1.7.7-viaalink.2 (Wave 1)",
-    "relation": "Wave 1 Security & Stability",
+    "status": "merged-v2-security",
+    "viaalink_ref": "v1.7.7-viaalink.2 (v1.7.7-viaalink.2 security batch)",
+    "relation": "v1.7.7-viaalink.2 Security & Stability",
     "agy": "MERGE",
-    "claude": "APPROVED (Wave 1+2 audit)",
-    "vibe": "APPROVED (Wave 1+2 audit)",
-    "summary": "Merged & battle-tested (`tests/battle_test.py`) in Wave 1 of `v1.7.7-viaalink.2`."
+    "claude": "APPROVED (v1.7.7-viaalink.2 audit)",
+    "vibe": "APPROVED (v1.7.7-viaalink.2 audit)",
+    "summary": "Merged & battle-tested (`tests/battle_test.py`) in v1.7.7-viaalink.2 security batch of `v1.7.7-viaalink.2`."
   },
   {
     "upstream_pr": 1609,
     "author": "josegonzalez",
     "title": "protocol: accept bracketed IPv6 hosts in the origin check",
-    "status": "merged-wave1",
-    "viaalink_ref": "v1.7.7-viaalink.2 (Wave 1)",
-    "relation": "Wave 1 Security & Stability",
+    "status": "merged-v2-security",
+    "viaalink_ref": "v1.7.7-viaalink.2 (v1.7.7-viaalink.2 security batch)",
+    "relation": "v1.7.7-viaalink.2 Security & Stability",
     "agy": "MERGE",
-    "claude": "APPROVED (Wave 1+2 audit)",
-    "vibe": "APPROVED (Wave 1+2 audit)",
-    "summary": "Merged & battle-tested (`tests/battle_test.py`) in Wave 1 of `v1.7.7-viaalink.2`."
+    "claude": "APPROVED (v1.7.7-viaalink.2 audit)",
+    "vibe": "APPROVED (v1.7.7-viaalink.2 audit)",
+    "summary": "Merged & battle-tested (`tests/battle_test.py`) in v1.7.7-viaalink.2 security batch of `v1.7.7-viaalink.2`."
   },
   {
     "upstream_pr": 1607,
     "author": "dem0ns",
     "title": "pty: size the Windows command line from the arguments (remote overflow with --url-arg)",
-    "status": "merged-wave1",
-    "viaalink_ref": "v1.7.7-viaalink.2 (Wave 1)",
-    "relation": "Wave 1 Security & Stability",
+    "status": "merged-v2-security",
+    "viaalink_ref": "v1.7.7-viaalink.2 (v1.7.7-viaalink.2 security batch)",
+    "relation": "v1.7.7-viaalink.2 Security & Stability",
     "agy": "MERGE",
-    "claude": "APPROVED (Wave 1+2 audit)",
-    "vibe": "APPROVED (Wave 1+2 audit)",
-    "summary": "Merged & battle-tested (`tests/battle_test.py`) in Wave 1 of `v1.7.7-viaalink.2`."
+    "claude": "APPROVED (v1.7.7-viaalink.2 audit)",
+    "vibe": "APPROVED (v1.7.7-viaalink.2 audit)",
+    "summary": "Merged & battle-tested (`tests/battle_test.py`) in v1.7.7-viaalink.2 security batch of `v1.7.7-viaalink.2`."
   },
   {
     "upstream_pr": 1606,
     "author": "dem0ns",
     "title": "html: make ZMODEM transfers explicit and the send dialog cancellable",
-    "status": "merged-wave2",
+    "status": "merged-v2-frontend",
     "viaalink_ref": "v1.7.7-viaalink.2 (`f19c039` + `f8e1566`)",
-    "relation": "Wave 2 Frontend, Mobile & Clipboard",
+    "relation": "v1.7.7-viaalink.2 Frontend, Mobile & Clipboard",
     "agy": "MERGE",
     "claude": "APPROVED (caught 4 bugs, fixed in `f8e1566`)",
     "vibe": "APPROVED (post-fix `f8e1566`)",
-    "summary": "Merged & Playwright-verified (30/30 across Chromium/WebKit/iPhone/Pixel) in Wave 2; 4 Claude+Vibe catches hardened in `f8e1566`."
+    "summary": "Merged & Playwright-verified (30/30 across Chromium/WebKit/iPhone/Pixel) in v1.7.7-viaalink.2 frontend batch; 4 Claude+Vibe catches hardened in `f8e1566`."
   },
   {
     "upstream_pr": 1605,
     "author": "dem0ns",
     "title": "html: do not let a URL enable file transfer or suppress the security UI",
-    "status": "merged-wave1",
-    "viaalink_ref": "v1.7.7-viaalink.2 (Wave 1)",
-    "relation": "Wave 1 Security & Stability",
+    "status": "merged-v2-security",
+    "viaalink_ref": "v1.7.7-viaalink.2 (v1.7.7-viaalink.2 security batch)",
+    "relation": "v1.7.7-viaalink.2 Security & Stability",
     "agy": "MERGE",
-    "claude": "APPROVED (Wave 1+2 audit)",
-    "vibe": "APPROVED (Wave 1+2 audit)",
-    "summary": "Merged & battle-tested (`tests/battle_test.py`) in Wave 1 of `v1.7.7-viaalink.2`."
+    "claude": "APPROVED (v1.7.7-viaalink.2 audit)",
+    "vibe": "APPROVED (v1.7.7-viaalink.2 audit)",
+    "summary": "Merged & battle-tested (`tests/battle_test.py`) in v1.7.7-viaalink.2 security batch of `v1.7.7-viaalink.2`."
   },
   {
     "upstream_pr": 1602,
     "author": "dem0ns",
     "title": "server: raise the HTTP header pool and shorten the header idle timeout",
-    "status": "merged-wave1",
-    "viaalink_ref": "v1.7.7-viaalink.2 (Wave 1)",
-    "relation": "Wave 1 Security & Stability",
+    "status": "merged-v2-security",
+    "viaalink_ref": "v1.7.7-viaalink.2 (v1.7.7-viaalink.2 security batch)",
+    "relation": "v1.7.7-viaalink.2 Security & Stability",
     "agy": "MERGE",
-    "claude": "APPROVED (Wave 1+2 audit)",
-    "vibe": "APPROVED (Wave 1+2 audit)",
-    "summary": "Merged & battle-tested (`tests/battle_test.py`) in Wave 1 of `v1.7.7-viaalink.2`."
+    "claude": "APPROVED (v1.7.7-viaalink.2 audit)",
+    "vibe": "APPROVED (v1.7.7-viaalink.2 audit)",
+    "summary": "Merged & battle-tested (`tests/battle_test.py`) in v1.7.7-viaalink.2 security batch of `v1.7.7-viaalink.2`."
   },
   {
     "upstream_pr": 1600,
     "author": "dem0ns",
     "title": "server: --uid silently keeps running as root; derive the primary gid",
-    "status": "merged-wave1",
-    "viaalink_ref": "v1.7.7-viaalink.2 (Wave 1)",
-    "relation": "Wave 1 Security & Stability",
+    "status": "merged-v2-security",
+    "viaalink_ref": "v1.7.7-viaalink.2 (v1.7.7-viaalink.2 security batch)",
+    "relation": "v1.7.7-viaalink.2 Security & Stability",
     "agy": "MERGE",
-    "claude": "APPROVED (Wave 1+2 audit)",
-    "vibe": "APPROVED (Wave 1+2 audit)",
-    "summary": "Merged & battle-tested (`tests/battle_test.py`) in Wave 1 of `v1.7.7-viaalink.2`."
+    "claude": "APPROVED (v1.7.7-viaalink.2 audit)",
+    "vibe": "APPROVED (v1.7.7-viaalink.2 audit)",
+    "summary": "Merged & battle-tested (`tests/battle_test.py`) in v1.7.7-viaalink.2 security batch of `v1.7.7-viaalink.2`."
   },
   {
     "upstream_pr": 1599,
     "author": "dem0ns",
     "title": "server: fix WebSocket authentication state and pre-auth leak",
-    "status": "merged-wave1",
-    "viaalink_ref": "v1.7.7-viaalink.2 (Wave 1)",
-    "relation": "Wave 1 Security & Stability",
+    "status": "merged-v2-security",
+    "viaalink_ref": "v1.7.7-viaalink.2 (v1.7.7-viaalink.2 security batch)",
+    "relation": "v1.7.7-viaalink.2 Security & Stability",
     "agy": "MERGE",
-    "claude": "APPROVED (Wave 1+2 audit)",
-    "vibe": "APPROVED (Wave 1+2 audit)",
-    "summary": "Merged & battle-tested (`tests/battle_test.py`) in Wave 1 of `v1.7.7-viaalink.2`."
+    "claude": "APPROVED (v1.7.7-viaalink.2 audit)",
+    "vibe": "APPROVED (v1.7.7-viaalink.2 audit)",
+    "summary": "Merged & battle-tested (`tests/battle_test.py`) in v1.7.7-viaalink.2 security batch of `v1.7.7-viaalink.2`."
   },
   {
     "upstream_pr": 1598,
     "author": "dem0ns",
     "title": "server: do not resume the PTY read while a chunk is pending",
-    "status": "merged-wave1",
-    "viaalink_ref": "v1.7.7-viaalink.2 (Wave 1)",
-    "relation": "Wave 1 Security & Stability",
+    "status": "merged-v2-security",
+    "viaalink_ref": "v1.7.7-viaalink.2 (v1.7.7-viaalink.2 security batch)",
+    "relation": "v1.7.7-viaalink.2 Security & Stability",
     "agy": "MERGE",
-    "claude": "APPROVED (Wave 1+2 audit)",
-    "vibe": "APPROVED (Wave 1+2 audit)",
-    "summary": "Merged & battle-tested (`tests/battle_test.py`) in Wave 1 of `v1.7.7-viaalink.2`."
+    "claude": "APPROVED (v1.7.7-viaalink.2 audit)",
+    "vibe": "APPROVED (v1.7.7-viaalink.2 audit)",
+    "summary": "Merged & battle-tested (`tests/battle_test.py`) in v1.7.7-viaalink.2 security batch of `v1.7.7-viaalink.2`."
   },
   {
     "upstream_pr": 1597,
     "author": "dem0ns",
     "title": "html: respect safe-area insets and avoid iOS input zoom",
-    "status": "merged-wave2",
+    "status": "merged-v2-frontend",
     "viaalink_ref": "v1.7.7-viaalink.2 (`f19c039` + `f8e1566`)",
-    "relation": "Wave 2 Frontend, Mobile & Clipboard",
+    "relation": "v1.7.7-viaalink.2 Frontend, Mobile & Clipboard",
     "agy": "MERGE",
     "claude": "APPROVED (caught 4 bugs, fixed in `f8e1566`)",
     "vibe": "APPROVED (post-fix `f8e1566`)",
-    "summary": "Merged & Playwright-verified (30/30 across Chromium/WebKit/iPhone/Pixel) in Wave 2; 4 Claude+Vibe catches hardened in `f8e1566`."
+    "summary": "Merged & Playwright-verified (30/30 across Chromium/WebKit/iPhone/Pixel) in v1.7.7-viaalink.2 frontend batch; 4 Claude+Vibe catches hardened in `f8e1566`."
   },
   {
     "upstream_pr": 1595,
     "author": "neilbrookins",
     "title": "html: fit again after the renderer changes",
-    "status": "merged-wave2",
+    "status": "merged-v2-frontend",
     "viaalink_ref": "v1.7.7-viaalink.2 (`f19c039` + `f8e1566`)",
-    "relation": "Wave 2 Frontend, Mobile & Clipboard",
+    "relation": "v1.7.7-viaalink.2 Frontend, Mobile & Clipboard",
     "agy": "MERGE",
     "claude": "APPROVED (caught 4 bugs, fixed in `f8e1566`)",
     "vibe": "APPROVED (post-fix `f8e1566`)",
-    "summary": "Merged & Playwright-verified (30/30 across Chromium/WebKit/iPhone/Pixel) in Wave 2; 4 Claude+Vibe catches hardened in `f8e1566`."
+    "summary": "Merged & Playwright-verified (30/30 across Chromium/WebKit/iPhone/Pixel) in v1.7.7-viaalink.2 frontend batch; 4 Claude+Vibe catches hardened in `f8e1566`."
   },
   {
     "upstream_pr": 1593,
     "author": "chrysent",
     "title": "bound websocket message size and ignore zero-length first fragments",
-    "status": "merged-wave1",
-    "viaalink_ref": "v1.7.7-viaalink.2 (Wave 1)",
-    "relation": "Wave 1 Security & Stability",
+    "status": "merged-v2-security",
+    "viaalink_ref": "v1.7.7-viaalink.2 (v1.7.7-viaalink.2 security batch)",
+    "relation": "v1.7.7-viaalink.2 Security & Stability",
     "agy": "MERGE",
-    "claude": "APPROVED (Wave 1+2 audit)",
-    "vibe": "APPROVED (Wave 1+2 audit)",
-    "summary": "Merged & battle-tested (`tests/battle_test.py`) in Wave 1 of `v1.7.7-viaalink.2`."
+    "claude": "APPROVED (v1.7.7-viaalink.2 audit)",
+    "vibe": "APPROVED (v1.7.7-viaalink.2 audit)",
+    "summary": "Merged & battle-tested (`tests/battle_test.py`) in v1.7.7-viaalink.2 security batch of `v1.7.7-viaalink.2`."
   },
   {
     "upstream_pr": 1592,
     "author": "chrysent",
     "title": "fall back to the h2 :authority pseudo-header in the origin check",
-    "status": "merged-wave1",
-    "viaalink_ref": "v1.7.7-viaalink.2 (Wave 1)",
-    "relation": "Wave 1 Security & Stability",
+    "status": "merged-v2-security",
+    "viaalink_ref": "v1.7.7-viaalink.2 (v1.7.7-viaalink.2 security batch)",
+    "relation": "v1.7.7-viaalink.2 Security & Stability",
     "agy": "MERGE",
-    "claude": "APPROVED (Wave 1+2 audit)",
-    "vibe": "APPROVED (Wave 1+2 audit)",
-    "summary": "Merged & battle-tested (`tests/battle_test.py`) in Wave 1 of `v1.7.7-viaalink.2`."
+    "claude": "APPROVED (v1.7.7-viaalink.2 audit)",
+    "vibe": "APPROVED (v1.7.7-viaalink.2 audit)",
+    "summary": "Merged & battle-tested (`tests/battle_test.py`) in v1.7.7-viaalink.2 security batch of `v1.7.7-viaalink.2`."
   },
   {
     "upstream_pr": 1591,
@@ -241,91 +241,91 @@
     "claude": "DECLINE",
     "vibe": "MERGE WITH FIXES",
     "review_file": "docs/reviews/pr-1587.md",
-    "summary": "Explicitly deferred for dedicated `xterm 6` milestone; drops `canvas` renderer without fallback, commits build output, and conflicts with Wave 2 hardening & Playwright pixel baselines."
+    "summary": "Explicitly deferred for dedicated `xterm 6` milestone; drops `canvas` renderer without fallback, commits build output, and conflicts with v1.7.7-viaalink.2 frontend batch hardening & Playwright pixel baselines."
   },
   {
     "upstream_pr": 1585,
     "author": "someonegg",
     "title": "fix: match WebSocket paths exactly and free URL argument arrays",
-    "status": "merged-wave1",
-    "viaalink_ref": "v1.7.7-viaalink.2 (Wave 1)",
-    "relation": "Wave 1 Security & Stability",
+    "status": "merged-v2-security",
+    "viaalink_ref": "v1.7.7-viaalink.2 (v1.7.7-viaalink.2 security batch)",
+    "relation": "v1.7.7-viaalink.2 Security & Stability",
     "agy": "MERGE",
-    "claude": "APPROVED (Wave 1+2 audit)",
-    "vibe": "APPROVED (Wave 1+2 audit)",
-    "summary": "Merged & battle-tested (`tests/battle_test.py`) in Wave 1 of `v1.7.7-viaalink.2`."
+    "claude": "APPROVED (v1.7.7-viaalink.2 audit)",
+    "vibe": "APPROVED (v1.7.7-viaalink.2 audit)",
+    "summary": "Merged & battle-tested (`tests/battle_test.py`) in v1.7.7-viaalink.2 security batch of `v1.7.7-viaalink.2`."
   },
   {
     "upstream_pr": 1584,
     "author": "someonegg",
     "title": "fix: use preverify_ok for mTLS certificate verification",
-    "status": "merged-wave1",
-    "viaalink_ref": "v1.7.7-viaalink.2 (Wave 1)",
-    "relation": "Wave 1 Security & Stability",
+    "status": "merged-v2-security",
+    "viaalink_ref": "v1.7.7-viaalink.2 (v1.7.7-viaalink.2 security batch)",
+    "relation": "v1.7.7-viaalink.2 Security & Stability",
     "agy": "MERGE",
-    "claude": "APPROVED (Wave 1+2 audit)",
-    "vibe": "APPROVED (Wave 1+2 audit)",
-    "summary": "Merged & battle-tested (`tests/battle_test.py`) in Wave 1 of `v1.7.7-viaalink.2`."
+    "claude": "APPROVED (v1.7.7-viaalink.2 audit)",
+    "vibe": "APPROVED (v1.7.7-viaalink.2 audit)",
+    "summary": "Merged & battle-tested (`tests/battle_test.py`) in v1.7.7-viaalink.2 security batch of `v1.7.7-viaalink.2`."
   },
   {
     "upstream_pr": 1580,
     "author": "wang-chuanhui",
     "title": "Fix Basic Auth validation for token-based authentication",
-    "status": "merged-wave1",
-    "viaalink_ref": "v1.7.7-viaalink.2 (Wave 1)",
-    "relation": "Wave 1 Security & Stability",
+    "status": "merged-v2-security",
+    "viaalink_ref": "v1.7.7-viaalink.2 (v1.7.7-viaalink.2 security batch)",
+    "relation": "v1.7.7-viaalink.2 Security & Stability",
     "agy": "MERGE",
-    "claude": "APPROVED (Wave 1+2 audit)",
-    "vibe": "APPROVED (Wave 1+2 audit)",
-    "summary": "Merged & battle-tested (`tests/battle_test.py`) in Wave 1 of `v1.7.7-viaalink.2`."
+    "claude": "APPROVED (v1.7.7-viaalink.2 audit)",
+    "vibe": "APPROVED (v1.7.7-viaalink.2 audit)",
+    "summary": "Merged & battle-tested (`tests/battle_test.py`) in v1.7.7-viaalink.2 security batch of `v1.7.7-viaalink.2`."
   },
   {
     "upstream_pr": 1576,
     "author": "arnaldo-delisio",
     "title": "server: keep argv copy NULL-terminated in calc_command_start",
-    "status": "merged-wave1",
-    "viaalink_ref": "v1.7.7-viaalink.2 (Wave 1)",
-    "relation": "Wave 1 Security & Stability",
+    "status": "merged-v2-security",
+    "viaalink_ref": "v1.7.7-viaalink.2 (v1.7.7-viaalink.2 security batch)",
+    "relation": "v1.7.7-viaalink.2 Security & Stability",
     "agy": "MERGE",
-    "claude": "APPROVED (Wave 1+2 audit)",
-    "vibe": "APPROVED (Wave 1+2 audit)",
-    "summary": "Merged & battle-tested (`tests/battle_test.py`) in Wave 1 of `v1.7.7-viaalink.2`."
+    "claude": "APPROVED (v1.7.7-viaalink.2 audit)",
+    "vibe": "APPROVED (v1.7.7-viaalink.2 audit)",
+    "summary": "Merged & battle-tested (`tests/battle_test.py`) in v1.7.7-viaalink.2 security batch of `v1.7.7-viaalink.2`."
   },
   {
     "upstream_pr": 1574,
     "author": "vulragrag-star",
     "title": "fix: ignore empty WebSocket messages in receive handler",
     "status": "superseded",
-    "viaalink_ref": "v1.7.7-viaalink.2 (Wave 1)",
+    "viaalink_ref": "v1.7.7-viaalink.2 (v1.7.7-viaalink.2 security batch)",
     "relation": "Duplicate / Superseded",
     "agy": "SUPERSEDED",
     "claude": "SUPERSEDED",
     "vibe": "SUPERSEDED",
-    "summary": "Superseded by `#1593` (merged in Wave 1 \u2014 covers zero-length fragments plus 1 MiB WS cap)."
+    "summary": "Superseded by `#1593` (merged in v1.7.7-viaalink.2 security batch \u2014 covers zero-length fragments plus 1 MiB WS cap)."
   },
   {
     "upstream_pr": 1573,
     "author": "moodboom",
     "title": "pty: keep reading after a zero-byte read (EAGAIN) instead of stalling the terminal forever",
-    "status": "merged-wave1",
-    "viaalink_ref": "v1.7.7-viaalink.2 (Wave 1)",
-    "relation": "Wave 1 Security & Stability",
+    "status": "merged-v2-security",
+    "viaalink_ref": "v1.7.7-viaalink.2 (v1.7.7-viaalink.2 security batch)",
+    "relation": "v1.7.7-viaalink.2 Security & Stability",
     "agy": "MERGE",
-    "claude": "APPROVED (Wave 1+2 audit)",
-    "vibe": "APPROVED (Wave 1+2 audit)",
-    "summary": "Merged & battle-tested (`tests/battle_test.py`) in Wave 1 of `v1.7.7-viaalink.2`."
+    "claude": "APPROVED (v1.7.7-viaalink.2 audit)",
+    "vibe": "APPROVED (v1.7.7-viaalink.2 audit)",
+    "summary": "Merged & battle-tested (`tests/battle_test.py`) in v1.7.7-viaalink.2 security batch of `v1.7.7-viaalink.2`."
   },
   {
     "upstream_pr": 1565,
     "author": "mdj2812",
     "title": "fix: OSC 52 clipboard with execCommand fallback for user gesture requ\u2026",
-    "status": "merged-wave2",
+    "status": "merged-v2-frontend",
     "viaalink_ref": "v1.7.7-viaalink.2 (`f19c039` + `f8e1566`)",
-    "relation": "Wave 2 Frontend, Mobile & Clipboard",
+    "relation": "v1.7.7-viaalink.2 Frontend, Mobile & Clipboard",
     "agy": "MERGE",
     "claude": "APPROVED (caught 4 bugs, fixed in `f8e1566`)",
     "vibe": "APPROVED (post-fix `f8e1566`)",
-    "summary": "Merged & Playwright-verified (30/30 across Chromium/WebKit/iPhone/Pixel) in Wave 2; 4 Claude+Vibe catches hardened in `f8e1566`."
+    "summary": "Merged & Playwright-verified (30/30 across Chromium/WebKit/iPhone/Pixel) in v1.7.7-viaalink.2 frontend batch; 4 Claude+Vibe catches hardened in `f8e1566`."
   },
   {
     "upstream_pr": 1562,
@@ -344,13 +344,13 @@
     "upstream_pr": 1561,
     "author": "jolly-exe",
     "title": "fix: terminal sized incorrectly on first load until window resize",
-    "status": "merged-wave2",
+    "status": "merged-v2-frontend",
     "viaalink_ref": "v1.7.7-viaalink.2 (`f19c039` + `f8e1566`)",
-    "relation": "Wave 2 Frontend, Mobile & Clipboard",
+    "relation": "v1.7.7-viaalink.2 Frontend, Mobile & Clipboard",
     "agy": "MERGE",
     "claude": "APPROVED (caught 4 bugs, fixed in `f8e1566`)",
     "vibe": "APPROVED (post-fix `f8e1566`)",
-    "summary": "Merged & Playwright-verified (30/30 across Chromium/WebKit/iPhone/Pixel) in Wave 2; 4 Claude+Vibe catches hardened in `f8e1566`."
+    "summary": "Merged & Playwright-verified (30/30 across Chromium/WebKit/iPhone/Pixel) in v1.7.7-viaalink.2 frontend batch; 4 Claude+Vibe catches hardened in `f8e1566`."
   },
   {
     "upstream_pr": 1560,
@@ -455,49 +455,49 @@
     "upstream_pr": 1550,
     "author": "someonegg",
     "title": "fix(security): reject plaintext upgrades when SSL is enabled",
-    "status": "merged-wave1",
-    "viaalink_ref": "v1.7.7-viaalink.2 (Wave 1)",
-    "relation": "Wave 1 Security & Stability",
+    "status": "merged-v2-security",
+    "viaalink_ref": "v1.7.7-viaalink.2 (v1.7.7-viaalink.2 security batch)",
+    "relation": "v1.7.7-viaalink.2 Security & Stability",
     "agy": "MERGE",
-    "claude": "APPROVED (Wave 1+2 audit)",
-    "vibe": "APPROVED (Wave 1+2 audit)",
-    "summary": "Merged & battle-tested (`tests/battle_test.py`) in Wave 1 of `v1.7.7-viaalink.2`."
+    "claude": "APPROVED (v1.7.7-viaalink.2 audit)",
+    "vibe": "APPROVED (v1.7.7-viaalink.2 audit)",
+    "summary": "Merged & battle-tested (`tests/battle_test.py`) in v1.7.7-viaalink.2 security batch of `v1.7.7-viaalink.2`."
   },
   {
     "upstream_pr": 1549,
     "author": "themoonisacheese",
     "title": "fix cliboard using a deprecated API",
-    "status": "merged-wave2",
+    "status": "merged-v2-frontend",
     "viaalink_ref": "v1.7.7-viaalink.2 (`f19c039` + `f8e1566`)",
-    "relation": "Wave 2 Frontend, Mobile & Clipboard",
+    "relation": "v1.7.7-viaalink.2 Frontend, Mobile & Clipboard",
     "agy": "MERGE",
     "claude": "APPROVED (caught 4 bugs, fixed in `f8e1566`)",
     "vibe": "APPROVED (post-fix `f8e1566`)",
-    "summary": "Merged & Playwright-verified (30/30 across Chromium/WebKit/iPhone/Pixel) in Wave 2; 4 Claude+Vibe catches hardened in `f8e1566`."
+    "summary": "Merged & Playwright-verified (30/30 across Chromium/WebKit/iPhone/Pixel) in v1.7.7-viaalink.2 frontend batch; 4 Claude+Vibe catches hardened in `f8e1566`."
   },
   {
     "upstream_pr": 1545,
     "author": "Cherrling",
     "title": "fix: guard NULL dereference in parse_window_size on invalid JSON",
-    "status": "merged-wave1",
-    "viaalink_ref": "v1.7.7-viaalink.2 (Wave 1)",
-    "relation": "Wave 1 Security & Stability",
+    "status": "merged-v2-security",
+    "viaalink_ref": "v1.7.7-viaalink.2 (v1.7.7-viaalink.2 security batch)",
+    "relation": "v1.7.7-viaalink.2 Security & Stability",
     "agy": "MERGE",
-    "claude": "APPROVED (Wave 1+2 audit)",
-    "vibe": "APPROVED (Wave 1+2 audit)",
-    "summary": "Merged & battle-tested (`tests/battle_test.py`) in Wave 1 of `v1.7.7-viaalink.2`."
+    "claude": "APPROVED (v1.7.7-viaalink.2 audit)",
+    "vibe": "APPROVED (v1.7.7-viaalink.2 audit)",
+    "summary": "Merged & battle-tested (`tests/battle_test.py`) in v1.7.7-viaalink.2 security batch of `v1.7.7-viaalink.2`."
   },
   {
     "upstream_pr": 1544,
     "author": "Cherrling",
     "title": "fix: limit WebSocket message size to prevent unbounded memory growth",
     "status": "superseded",
-    "viaalink_ref": "v1.7.7-viaalink.2 (Wave 1)",
+    "viaalink_ref": "v1.7.7-viaalink.2 (v1.7.7-viaalink.2 security batch)",
     "relation": "Duplicate / Superseded",
     "agy": "SUPERSEDED",
     "claude": "SUPERSEDED",
     "vibe": "SUPERSEDED",
-    "summary": "Superseded by `#1593` (merged in Wave 1 \u2014 cleaner 1 MiB WS cap + zero-length fragment fix)."
+    "summary": "Superseded by `#1593` (merged in v1.7.7-viaalink.2 security batch \u2014 cleaner 1 MiB WS cap + zero-length fragment fix)."
   },
   {
     "upstream_pr": 1543,
@@ -539,13 +539,13 @@
     "upstream_pr": 1536,
     "author": "hndrewaall",
     "title": "html: auto-reconnect on socket close with exponential backoff",
-    "status": "merged-wave2",
+    "status": "merged-v2-frontend",
     "viaalink_ref": "v1.7.7-viaalink.2 (`f19c039` + `f8e1566`)",
-    "relation": "Wave 2 Frontend, Mobile & Clipboard",
+    "relation": "v1.7.7-viaalink.2 Frontend, Mobile & Clipboard",
     "agy": "MERGE",
     "claude": "APPROVED (caught 4 bugs, fixed in `f8e1566`)",
     "vibe": "APPROVED (post-fix `f8e1566`)",
-    "summary": "Merged & Playwright-verified (30/30 across Chromium/WebKit/iPhone/Pixel) in Wave 2; 4 Claude+Vibe catches hardened in `f8e1566`."
+    "summary": "Merged & Playwright-verified (30/30 across Chromium/WebKit/iPhone/Pixel) in v1.7.7-viaalink.2 frontend batch; 4 Claude+Vibe catches hardened in `f8e1566`."
   },
   {
     "upstream_pr": 1533,
@@ -564,25 +564,25 @@
     "upstream_pr": 1531,
     "author": "someonegg",
     "title": "fix(html): stabilize mobile keyboard viewport and background",
-    "status": "merged-wave2",
+    "status": "merged-v2-frontend",
     "viaalink_ref": "v1.7.7-viaalink.2 (`f19c039` + `f8e1566`)",
-    "relation": "Wave 2 Frontend, Mobile & Clipboard",
+    "relation": "v1.7.7-viaalink.2 Frontend, Mobile & Clipboard",
     "agy": "MERGE",
     "claude": "APPROVED (caught 4 bugs, fixed in `f8e1566`)",
     "vibe": "APPROVED (post-fix `f8e1566`)",
-    "summary": "Merged & Playwright-verified (30/30 across Chromium/WebKit/iPhone/Pixel) in Wave 2; 4 Claude+Vibe catches hardened in `f8e1566`."
+    "summary": "Merged & Playwright-verified (30/30 across Chromium/WebKit/iPhone/Pixel) in v1.7.7-viaalink.2 frontend batch; 4 Claude+Vibe catches hardened in `f8e1566`."
   },
   {
     "upstream_pr": 1530,
     "author": "someonegg",
     "title": "fix(html): handle lineHeight layout recalculation",
-    "status": "merged-wave2",
+    "status": "merged-v2-frontend",
     "viaalink_ref": "v1.7.7-viaalink.2 (`f19c039` + `f8e1566`)",
-    "relation": "Wave 2 Frontend, Mobile & Clipboard",
+    "relation": "v1.7.7-viaalink.2 Frontend, Mobile & Clipboard",
     "agy": "MERGE",
     "claude": "APPROVED (caught 4 bugs, fixed in `f8e1566`)",
     "vibe": "APPROVED (post-fix `f8e1566`)",
-    "summary": "Merged & Playwright-verified (30/30 across Chromium/WebKit/iPhone/Pixel) in Wave 2; 4 Claude+Vibe catches hardened in `f8e1566`."
+    "summary": "Merged & Playwright-verified (30/30 across Chromium/WebKit/iPhone/Pixel) in v1.7.7-viaalink.2 frontend batch; 4 Claude+Vibe catches hardened in `f8e1566`."
   },
   {
     "upstream_pr": 1529,
@@ -633,7 +633,7 @@
     "claude": "DECLINE",
     "vibe": "DEFER",
     "review_file": "docs/reviews/pr-1523.md",
-    "summary": "Unanimous Triad DECLINE/DEFER: unconditionally sets `pss->authenticated = true` on remote connect with no auth handshake, removes `#1593` 1 MiB WS cap (pre-auth memory DoS), hardcodes 80\u00d724, no reconnect backoff. Outbound tunneling is handled securely by `viaalink-relay`."
+    "summary": "Unanimous three-model DECLINE/DEFER: unconditionally sets `pss->authenticated = true` on remote connect with no auth handshake, removes `#1593` 1 MiB WS cap (pre-auth memory DoS), hardcodes 80\u00d724, no reconnect backoff. Outbound tunneling is handled externally by dedicated reverse-tunnel tooling such as [Viaalink Relay](https://viaalink.com/relay/how-it-works)."
   },
   {
     "upstream_pr": 1520,
@@ -652,13 +652,13 @@
     "upstream_pr": 1518,
     "author": "aaradhyaberisfdc",
     "title": "fix: support all OSC 52 selection types for clipboard sync",
-    "status": "merged-wave2",
+    "status": "merged-v2-frontend",
     "viaalink_ref": "v1.7.7-viaalink.2 (`f19c039` + `f8e1566`)",
-    "relation": "Wave 2 Frontend, Mobile & Clipboard",
+    "relation": "v1.7.7-viaalink.2 Frontend, Mobile & Clipboard",
     "agy": "MERGE",
     "claude": "APPROVED (caught 4 bugs, fixed in `f8e1566`)",
     "vibe": "APPROVED (post-fix `f8e1566`)",
-    "summary": "Merged & Playwright-verified (30/30 across Chromium/WebKit/iPhone/Pixel) in Wave 2; 4 Claude+Vibe catches hardened in `f8e1566`."
+    "summary": "Merged & Playwright-verified (30/30 across Chromium/WebKit/iPhone/Pixel) in v1.7.7-viaalink.2 frontend batch; 4 Claude+Vibe catches hardened in `f8e1566`."
   },
   {
     "upstream_pr": 1504,
@@ -671,7 +671,7 @@
     "claude": "MERGE WITH FIXES",
     "vibe": "MERGE WITH FIXES",
     "review_file": "docs/reviews/pr-1504.md",
-    "summary": "Explicitly deferred by maintainer for dedicated mobile UX milestone (`v1.7.7-viaalink.3`). Needs batch-paste multiline guard, hold-repeat timer cleanup audit, and mobile Playwright baselines."
+    "summary": "Explicitly deferred by maintainer for dedicated mobile UX milestone (a future release). Needs batch-paste multiline guard, hold-repeat timer cleanup audit, and mobile Playwright baselines."
   },
   {
     "upstream_pr": 1493,
@@ -684,7 +684,7 @@
     "claude": "COMBINE WITH #1504",
     "vibe": "MERGE WITH FIXES",
     "review_file": "docs/reviews/pr-1493.md",
-    "summary": "Unanimous Triad DECLINE: capture-phase `keydown` listener re-dispatches synthetic `keydown` into itself (infinite recursion/stack overflow on iOS), leaks `document` listener on `dispose()`, permanently shown on desktop, breaks DECCKM cursor mode."
+    "summary": "Unanimous three-model DECLINE: capture-phase `keydown` listener re-dispatches synthetic `keydown` into itself (infinite recursion/stack overflow on iOS), leaks `document` listener on `dispose()`, permanently shown on desktop, breaks DECCKM cursor mode."
   },
   {
     "upstream_pr": 1488,
@@ -710,7 +710,7 @@
     "claude": "DECLINE",
     "vibe": "DECLINE",
     "review_file": "docs/reviews/pr-1481.md",
-    "summary": "Unanimous Triad DECLINE: unbounded `realloc` HTTP POST body memory-exhaustion DoS (bypassing `#1593`), raw `wsi` pointer-reuse leak, incompatible with browser WebSocket `GET` upgrades, breaks Windows via `<pthread.h>`."
+    "summary": "Unanimous three-model DECLINE: unbounded `realloc` HTTP POST body memory-exhaustion DoS (bypassing `#1593`), raw `wsi` pointer-reuse leak, incompatible with browser WebSocket `GET` upgrades, breaks Windows via `<pthread.h>`."
   },
   {
     "upstream_pr": 1469,
@@ -736,20 +736,20 @@
     "claude": "DECLINE",
     "vibe": "DECLINE",
     "review_file": "docs/reviews/pr-1468.md",
-    "summary": "Unanimous Triad DECLINE: `window.addEventListener('message', ...)` with ZERO `event.origin` validation lets any cross-origin page execute arbitrary shell commands via `postMessage`."
+    "summary": "Unanimous three-model DECLINE: `window.addEventListener('message', ...)` with ZERO `event.origin` validation lets any cross-origin page execute arbitrary shell commands via `postMessage`."
   },
   {
     "upstream_pr": 1465,
     "author": "adunne09",
     "title": "fix browser page width on load",
     "status": "superseded",
-    "viaalink_ref": "Wave 2 (`f19c039`)",
+    "viaalink_ref": "v1.7.7-viaalink.2 frontend batch (`f19c039`)",
     "relation": "Superseded by `#1561` + `#1595`",
     "agy": "SUPERSEDED",
     "claude": "DECLINE",
     "vibe": "DECLINE",
     "review_file": "docs/reviews/pr-1465.md",
-    "summary": "Unanimous Triad DECLINE (Superseded): Wave 2 already merged `#1561` (post-preferences fit) + `#1595` (one-shot `onRender` refit)."
+    "summary": "Unanimous three-model DECLINE (Superseded): v1.7.7-viaalink.2 frontend batch already merged `#1561` (post-preferences fit) + `#1595` (one-shot `onRender` refit)."
   },
   {
     "upstream_pr": 1464,
@@ -762,7 +762,7 @@
     "claude": "DECLINE",
     "vibe": "DECLINE",
     "review_file": "docs/reviews/pr-1464.md",
-    "summary": "Unanimous Triad DECLINE: accepts credentials in `?authorization=` URL query params (leaks into access logs, proxy logs, Referer headers, browser history) with fixed 256B buffer + `strcmp`."
+    "summary": "Unanimous three-model DECLINE: accepts credentials in `?authorization=` URL query params (leaks into access logs, proxy logs, Referer headers, browser history) with fixed 256B buffer + `strcmp`."
   },
   {
     "upstream_pr": 1451,
@@ -782,13 +782,13 @@
     "author": "STRRL",
     "title": "fix: do not always check auth header with ws",
     "status": "superseded",
-    "viaalink_ref": "Wave 1",
+    "viaalink_ref": "v1.7.7-viaalink.2 security batch",
     "relation": "Superseded by `#1580` + `#1599`",
     "agy": "SUPERSEDED",
     "claude": "DECLINE",
     "vibe": "DECLINE",
     "review_file": "docs/reviews/pr-1450.md",
-    "summary": "Unanimous Triad DECLINE (Superseded): Wave 1 already merged `#1580` (Safari token WS auth) hardened on top of `#1599` (pre-auth leak guard). Original `#1450` leaked pre-auth metadata."
+    "summary": "Unanimous three-model DECLINE (Superseded): v1.7.7-viaalink.2 security batch already merged `#1580` (Safari token WS auth) hardened on top of `#1599` (pre-auth leak guard). Original `#1450` leaked pre-auth metadata."
   },
   {
     "upstream_pr": 1448,
@@ -801,7 +801,7 @@
     "claude": "DEFER",
     "vibe": "MERGE WITH FIXES",
     "review_file": "docs/reviews/pr-1448.md",
-    "summary": "Unanimous Triad DECLINE/DEFER: conflicts with `-F/--deny-framing` (`#1610`), `ftell() == -1` heap overflow on pipes, `strdup(NULL)` crashes on JSON `null`/wrong types, `json_object_get_boolean('false') == true`, silently ignores unknown keys like `credentials`."
+    "summary": "Unanimous three-model DECLINE/DEFER: conflicts with `-F/--deny-framing` (`#1610`), `ftell() == -1` heap overflow on pipes, `strdup(NULL)` crashes on JSON `null`/wrong types, `json_object_get_boolean('false') == true`, silently ignores unknown keys like `credentials`."
   },
   {
     "upstream_pr": 747,

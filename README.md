@@ -1,11 +1,18 @@
-![backend](https://github.com/tsl0922/ttyd/workflows/backend/badge.svg)
-![frontend](https://github.com/tsl0922/ttyd/workflows/frontend/badge.svg)
-[![GitHub Releases](https://img.shields.io/github/downloads/tsl0922/ttyd/total)](https://github.com/tsl0922/ttyd/releases)
-[![Docker Pulls](https://img.shields.io/docker/pulls/tsl0922/ttyd)](https://hub.docker.com/r/tsl0922/ttyd)
-[![Packaging status](https://repology.org/badge/tiny-repos/ttyd.svg)](https://repology.org/project/ttyd/versions)
-![GitHub](https://img.shields.io/github/license/tsl0922/ttyd)
+[![Viaalink ttyd CI](https://github.com/viaalink/ttyd/actions/workflows/viaalink-ci.yml/badge.svg?branch=viaalink)](https://github.com/viaalink/ttyd/actions/workflows/viaalink-ci.yml)
+[![CodeQL](https://github.com/viaalink/ttyd/actions/workflows/codeql.yml/badge.svg?branch=viaalink)](https://github.com/viaalink/ttyd/actions/workflows/codeql.yml)
+[![GitHub Releases](https://img.shields.io/github/v/release/viaalink/ttyd-builds?label=viaalink%2Fttyd-builds)](https://github.com/viaalink/ttyd-builds/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-# ttyd - Share your terminal over the web
+# ttyd - Share your terminal over the web (Viaalink Hardened Fork)
+
+> **About this fork:** [`viaalink/ttyd`](https://github.com/viaalink/ttyd) is a security-hardened, continuously tested fork of [`tsl0922/ttyd`](https://github.com/tsl0922/ttyd) `1.7.7` (MIT license, originally created by Shuanglei Tao).
+> The `main` branch mirrors `tsl0922/ttyd` untouched; all Viaalink fixes, tests, and build hardening live on the **`viaalink`** branch.
+>
+> - **What changed since stock `1.7.7`:** [Release notes (`v1.7.7-viaalink.3`)](docs/releases/v1.7.7-viaalink.3.md) · [Complete 66-PR Upstream Audit Ledger](docs/UPSTREAM_PR_LEDGER.md)
+> - **Proof & verification:** [Baseline-vs-Fork RED → GREEN Proof](docs/RED_GREEN_PROOF.md) · [Multi-Model Review & CI Protocol](docs/PR_REVIEW_PROTOCOL.md)
+> - **Engineering deep dive:** [How We Audited 66 Upstream PRs and Built a 6-Layer Test Net for `ttyd`](https://viaalink.com/blog/hardening-ttyd-layered-testing-66-prs)
+> - **Verified static binaries & SBOM:** [`viaalink/ttyd-builds`](https://github.com/viaalink/ttyd-builds/releases)
+> - **Terminal automation & Playwright packages:** [`@viaalink/ttyd-client`](https://www.npmjs.com/package/@viaalink/ttyd-client) · [`@viaalink/playwright-terminal-kit`](https://www.npmjs.com/package/@viaalink/playwright-terminal-kit)
 
 ttyd is a simple command-line tool for sharing terminal over the web.
 
@@ -15,24 +22,41 @@ ttyd is a simple command-line tool for sharing terminal over the web.
 
 - Built on top of [libuv](https://libuv.org) and [WebGL2](https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API) for speed
 - Fully-featured terminal with [CJK](https://en.wikipedia.org/wiki/CJK_characters) and IME support
-- [ZMODEM](https://en.wikipedia.org/wiki/ZMODEM) ([lrzsz](https://ohse.de/uwe/software/lrzsz.html)) / [trzsz](https://trzsz.github.io) file transfer support
-- [Sixel](https://en.wikipedia.org/wiki/Sixel) image output support ([img2sixel](https://saitoha.github.io/libsixel) / [lsix](https://github.com/hackerb9/lsix))
+- [ZMODEM](https://en.wikipedia.org/wiki/ZMODEM) ([lrzsz](https://ohse.de/uwe/software/lrzsz.html)) / [trzsz](https://trzsz.github.io) file transfer support (explicit download confirmation + 256/512 MiB memory caps)
+- [Sixel](https://en.wikipedia.org/wiki/Sixel) image output support ([img2sixel](https://saitoha.github.io/libsixel) / [lsix](https://github.com/hackerb9/lsix)) with `ws_xpixel`/`ws_ypixel` forwarding
 - SSL support based on [OpenSSL](https://www.openssl.org) / [Mbed TLS](https://github.com/Mbed-TLS/mbedtls)
 - Run any custom command with options
-- Basic authentication support and many other custom options
+- Basic authentication, opt-in `-F`/`--deny-framing`, URL security option blocklist, and 1 MiB WebSocket message cap
 - Cross platform: macOS, Linux, FreeBSD/OpenBSD, [OpenWrt](https://openwrt.org), Windows
 
 # Installation
 
+## Verify Downloaded Binaries
+
+Every release on [`viaalink/ttyd-builds`](https://github.com/viaalink/ttyd-builds/releases) ships static binaries (`ttyd.x86_64`, `ttyd.aarch64`, `ttyd.win32.exe`), `SHA256SUMS.txt`, a CycloneDX 1.5 SBOM (`SBOM.cdx.json`), and MIT `LICENSE`. Verify checksums before running:
+
+```bash
+sha256sum -c SHA256SUMS.txt --ignore-missing
+```
+
 ## Install on macOS
 
-- Install with [Homebrew](http://brew.sh): `brew install ttyd`
-- Install with [MacPorts](https://www.macports.org): `sudo port install ttyd`
-- [Build self-contained hardened binary from source](docs/macos-build.md)
+- [Build self-contained hardened binary from source](docs/macos-build.md) (`./scripts/macos-build.sh`)
+- Upstream package managers (note: Homebrew/MacPorts ship stock upstream `ttyd`):
+  - [Homebrew](http://brew.sh): `brew install ttyd`
+  - [MacPorts](https://www.macports.org): `sudo port install ttyd`
 
 ## Install on Linux & BSD
 
-- **Precompiled hardened static binaries (recommended for Viaalink builds):** download SHA-256 verified static binaries from [`viaalink/ttyd-builds`](https://github.com/viaalink/ttyd-builds/releases) (includes Wave 1+2 security and stability fixes).
+- **Precompiled hardened static binaries (recommended):** download SHA-256 verified static binaries (`ttyd.x86_64`, `ttyd.aarch64`) from [`viaalink/ttyd-builds`](https://github.com/viaalink/ttyd-builds/releases) (includes all 38 merged security, stability, mobile, and protocol fixes through `v1.7.7-viaalink.3`).
+- Build hardened fork from source (Fedora):
+  ```bash
+  sudo dnf install -y git gcc make cmake libuv-devel libwebsockets-devel json-c-devel openssl-devel zlib-devel
+  git clone --branch viaalink --depth 1 https://github.com/viaalink/ttyd.git
+  cd ttyd && mkdir build && cd build
+  cmake ..
+  make -j"$(nproc)" && sudo make install
+  ```
 - Upstream distribution packages (note: distro repositories ship upstream `ttyd` and may lag security fixes):
   - Debian/Ubuntu: `sudo apt install ttyd`
   - Arch Linux: `sudo pacman -S ttyd`
@@ -45,21 +69,13 @@ ttyd is a simple command-line tool for sharing terminal over the web.
   - OpenBSD: `doas pkg_add ttyd`
   - Snap: `sudo snap install ttyd --classic`
   - [Homebrew](https://docs.brew.sh/Homebrew-on-Linux): `brew install ttyd`
-- Build from source (Fedora):
-  ```bash
-  sudo dnf install -y git gcc make cmake libuv-devel libwebsockets-devel json-c-devel openssl-devel zlib-devel
-  git clone --branch 1.7.7 --depth 1 https://github.com/tsl0922/ttyd.git
-  cd ttyd && mkdir build && cd build
-  cmake ..
-  make -j"$(nproc)" && sudo make install
-  ```
-  *(For Viaalink's hardened source once public, clone the Viaalink fork or download verified static binaries from [`viaalink/ttyd-builds`](https://github.com/viaalink/ttyd-builds/releases).)*
 
 ## Install on Windows
 
-- Binary version (recommended): download from the [releases](https://github.com/tsl0922/ttyd/releases) page
-- Install with [WinGet](https://github.com/microsoft/winget-cli): `winget install tsl0922.ttyd`
-- Install with [Scoop](https://scoop.sh/#/apps?q=ttyd&s=2&d=1&o=true): `scoop install ttyd`
+- **Precompiled hardened binary (recommended):** download SHA-256 verified `ttyd.win32.exe` from [`viaalink/ttyd-builds`](https://github.com/viaalink/ttyd-builds/releases)
+- Upstream package managers (ship stock upstream `ttyd`):
+  - [WinGet](https://github.com/microsoft/winget-cli): `winget install tsl0922.ttyd`
+  - [Scoop](https://scoop.sh/#/apps?q=ttyd&s=2&d=1&o=true): `scoop install ttyd`
 - [Compile on Windows](https://github.com/tsl0922/ttyd/wiki/Compile-on-Windows)
 
 # Usage

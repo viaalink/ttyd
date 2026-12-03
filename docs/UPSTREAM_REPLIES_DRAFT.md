@@ -1,6 +1,6 @@
 # Upstream `tsl0922/ttyd` PR Reply Drafts (DO NOT POST WITHOUT APPROVAL)
 
-> **Status:** Draft only — prepared for Kelvin's review after verifying `v1.7.7-viaalink.2` (Wave 1 security & stability release).
+> **Status:** Draft only — prepared for Kelvin's review after verifying `v1.7.7-viaalink.2` (v1.7.7-viaalink.2 security batch security & stability release).
 > **Rule:** Never post any comment on `tsl0922/ttyd` without explicit approval.
 
 ---
@@ -62,7 +62,7 @@
 
 ---
 
-## Wave 2 — Frontend, Mobile & Clipboard Bundle (`#1597`, `#1531`, `#1595`, `#1561`, `#1530`, `#1606`, `#1518`, `#1549`, `#1565`, `#1536`)
+## v1.7.7-viaalink.2 frontend batch — Frontend, Mobile & Clipboard Bundle (`#1597`, `#1531`, `#1595`, `#1561`, `#1530`, `#1606`, `#1518`, `#1549`, `#1565`, `#1536`)
 
 ### Draft reply for `#1597` (`@dem0ns`) & `#1531` (`@someonegg`)
 > Integrated and browser-tested both `#1597` and `#1531` together in our static builds (`viaalink/ttyd-builds`):
@@ -90,11 +90,11 @@
 
 ---
 
-## Wave 3 — Triad-Reviewed Individual PR Merges (`viaalink/ttyd#70`–`#76`)
+## v1.7.7-viaalink.3 — Triad-Reviewed Individual PR Merges (`viaalink/ttyd#70`–`#76`)
 
 > Full 66/66 upstream PR audit + verbatim Antigravity / Claude Code / Mistral Vibe review logs are archived in [`docs/UPSTREAM_PR_LEDGER.md`](./UPSTREAM_PR_LEDGER.md) and [`docs/reviews/`](./reviews/).
 
-### Draft consolidated note for Wave 3 merged PRs (`#1615`, `#1589`, `#1560`, `#1529`+`#1558`, `#1525`+`#1488`, `#1553`, `#1520`)
+### Draft consolidated note for v1.7.7-viaalink.3 merged PRs (`#1615`, `#1589`, `#1560`, `#1529`+`#1558`, `#1525`+`#1488`, `#1553`, `#1520`)
 > In addition to Waves 1 & 2, we individually reviewed and PR-merged 9 more upstream PRs (with multi-model review + hardening fixes) into `viaalink/ttyd`:
 > - `#1615` (`@AlekZo`) — `LWS_SERVER_OPTION_NO_LWS_SYSTEM_STATES` (`viaalink/ttyd#70`)
 > - `#1589` (`@daeho-ro`) — direct `uv_run(server->loop, UV_RUN_DEFAULT)` for libwebsockets 5.1+ compatibility while preserving 4.x (`viaalink/ttyd#71`)
