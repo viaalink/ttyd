@@ -11,6 +11,7 @@
 > - **What changed since stock `1.7.7`:** [Release notes (`v1.7.7-viaalink.3`)](docs/releases/v1.7.7-viaalink.3.md) · [Complete 66-PR Upstream Audit Ledger](docs/UPSTREAM_PR_LEDGER.md)
 > - **Proof & verification:** [Baseline-vs-Fork RED → GREEN Proof](docs/RED_GREEN_PROOF.md) · [Multi-Model Review & CI Protocol](docs/PR_REVIEW_PROTOCOL.md)
 > - **Engineering deep dive:** [How We Audited 66 Upstream PRs and Built a 6-Layer Test Net for `ttyd`](https://viaalink.com/blog/hardening-ttyd-layered-testing-66-prs)
+> - **Upstream contribution:** [`tsl0922/ttyd#1617`](https://github.com/tsl0922/ttyd/pull/1617)
 > - **Verified static binaries & SBOM:** [`viaalink/ttyd-builds`](https://github.com/viaalink/ttyd-builds/releases)
 > - **Terminal automation & Playwright packages:** [`@viaalink/ttyd-client`](https://www.npmjs.com/package/@viaalink/ttyd-client) · [`@viaalink/playwright-terminal-kit`](https://www.npmjs.com/package/@viaalink/playwright-terminal-kit)
 
